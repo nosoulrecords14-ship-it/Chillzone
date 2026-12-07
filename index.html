@@ -1,0 +1,3074 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Праздничная открытка</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Базовые настройки полного экрана без прокрутки */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background-color: #020512;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #ffffff;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ios-glass-sheet,
+            .glass-liquid-layer::after,
+            #card-top-prop,
+            .garland-bulb,
+            .ios-time-box,
+            #watch-holiday-btn {
+                animation: none !important;
+            }
+        }
+
+        .font-display {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* Холст звёздного неба и праздничных сцен во весь экран */
+        #cinema-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+        }
+
+        /* Компактная кнопка включения/выключения музыки из бота */
+        #music-bot-btn {
+            position: fixed;
+            top: max(12px, env(safe-area-inset-top));
+            right: max(12px, env(safe-area-inset-right));
+            z-index: 25;
+            min-height: 40px;
+            padding: 0 clamp(12px, 3vw, 16px);
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.36);
+            backdrop-filter: blur(22px) saturate(165%);
+            -webkit-backdrop-filter: blur(22px) saturate(165%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow:
+                0 10px 26px -8px rgba(0, 0, 0, 0.52),
+                inset 0 1px 1px rgba(255, 255, 255, 0.32);
+            color: rgba(255, 255, 255, 0.95);
+            font-size: clamp(11px, 2.8vw, 12.5px);
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform 0.22s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        #music-bot-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.35);
+            transform: translateY(-1px);
+        }
+
+        #music-bot-btn:active {
+            transform: scale(0.93);
+        }
+
+        #music-bot-btn.is-playing {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.45), rgba(236, 72, 153, 0.45));
+            border-color: rgba(244, 114, 182, 0.72);
+            box-shadow: 0 10px 28px -6px rgba(236, 72, 153, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+            color: #ffffff;
+        }
+
+        /* Контейнер для поздравительной карточки поверх единого фона */
+        #greeting-card {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: max(42px, calc(env(safe-area-inset-top) + 28px)) max(14px, calc(env(safe-area-inset-right) + 8px)) max(20px, calc(env(safe-area-inset-bottom) + 12px)) max(14px, calc(env(safe-area-inset-left) + 8px));
+            opacity: 0;
+            pointer-events: none;
+            background: transparent;
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #greeting-card.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Прозрачная стеклянная карточка с наклоном и праздничным декором */
+        .ios-glass-sheet {
+            position: relative;
+            overflow: visible;
+            width: min(94vw, 600px);
+            max-width: 100%;
+            max-height: calc(100dvh - max(64px, calc(env(safe-area-inset-top) + env(safe-area-inset-bottom) + 44px)));
+            padding: clamp(14px, 2.8vw, 26px) clamp(16px, 3.8vw, 32px);
+            border-radius: clamp(22px, 4vw, 30px);
+            text-align: center;
+            background: linear-gradient(
+                155deg,
+                rgba(255, 255, 255, 0.015) 0%,
+                rgba(216, 180, 254, 0.008) 50%,
+                rgba(125, 211, 252, 0.012) 100%
+            );
+            backdrop-filter: blur(8px) saturate(142%) contrast(100%);
+            -webkit-backdrop-filter: blur(8px) saturate(142%) contrast(100%);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow:
+                0 14px 36px -18px rgba(0, 0, 0, 0.36),
+                0 6px 18px -10px rgba(139, 92, 246, 0.09),
+                inset 0 1px 1px rgba(255, 255, 255, 0.18),
+                inset 0 -1px 4px rgba(186, 230, 253, 0.04);
+            transform-style: preserve-3d;
+            will-change: transform;
+            animation: cardBreath 5.5s ease-in-out infinite;
+        }
+
+        @keyframes cardBreath {
+            0%, 100% {
+                border-color: rgba(255, 255, 255, 0.1);
+            }
+            50% {
+                border-color: rgba(255, 255, 255, 0.2);
+            }
+        }
+
+        /* Внутренний слой перелива жидкого стекла с обрезкой по скруглённым краям */
+        .glass-liquid-layer {
+            position: absolute;
+            inset: 0;
+            border-radius: 30px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+            --spot-x: 35%;
+            --spot-y: 12%;
+        }
+
+        .glass-liquid-layer::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(
+                115% 78% at var(--spot-x) var(--spot-y),
+                rgba(255, 255, 255, 0.16) 0%,
+                rgba(255, 255, 255, 0.04) 40%,
+                rgba(255, 255, 255, 0) 74%
+            );
+            mix-blend-mode: screen;
+            transition: background 0.16s ease-out;
+        }
+
+        .glass-liquid-layer::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            pointer-events: none;
+            background: conic-gradient(
+                from 140deg at 50% 50%,
+                rgba(255, 255, 255, 0) 0deg,
+                rgba(196, 181, 253, 0.06) 65deg,
+                rgba(255, 255, 255, 0.09) 115deg,
+                rgba(244, 114, 182, 0.06) 175deg,
+                rgba(255, 255, 255, 0) 360deg
+            );
+            animation: liquidCausticSpin 14s linear infinite;
+            opacity: 0.42;
+        }
+
+        .ios-glass-sheet > :not(.glass-liquid-layer) {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Верхний тематический декор внутри карточки */
+        .card-garland-bar {
+            position: relative;
+            width: min(296px, 86%);
+            height: 20px;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 0 8px;
+            pointer-events: none;
+            z-index: 3;
+            background: transparent;
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Тематический элемент на верхнем крае карточки под каждый праздник */
+        #card-top-prop {
+            position: absolute;
+            top: clamp(-38px, -5.5vw, -30px);
+            right: clamp(14px, 4vw, 24px);
+            width: clamp(64px, 14vw, 88px);
+            height: clamp(50px, 11vw, 70px);
+            pointer-events: none;
+            z-index: 5;
+            transform-origin: 25% 88%;
+            filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.58));
+            animation: topPropSway 3.8s ease-in-out infinite;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+        }
+
+        #card-top-prop.is-hidden {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        @keyframes topPropSway {
+            0%, 100% {
+                transform: rotate(-3deg) translateY(0px);
+            }
+            50% {
+                transform: rotate(4.5deg) translateY(-2px);
+            }
+        }
+
+        .card-garland-bar::before {
+            content: "";
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            top: 4px;
+            height: 7px;
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.25);
+            border-radius: 0 0 50% 50%;
+            pointer-events: none;
+        }
+
+        .garland-bulb {
+            position: relative;
+            top: 4px;
+            width: 7px;
+            height: 9px;
+            border-radius: 40% 40% 50% 50%;
+            background: var(--bulb-color, #fde047);
+            box-shadow: 0 0 9px var(--bulb-glow, rgba(253, 224, 71, 0.65));
+            animation: bulbTwinkle 2.4s ease-in-out infinite;
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .garland-bulb:nth-child(2n) {
+            animation-delay: 0.45s;
+        }
+
+        .garland-bulb:nth-child(3n) {
+            animation-delay: 0.9s;
+        }
+
+        .ios-glass-sheet.decor-garland .card-garland-bar {
+            justify-content: space-between;
+            gap: 0;
+        }
+
+        .ios-glass-sheet.decor-garland .card-garland-bar::before {
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.34);
+            border-radius: 0 0 50% 50%;
+        }
+
+        .ios-glass-sheet.decor-garland .garland-bulb {
+            width: 7px;
+            height: 10px;
+            border-radius: 42% 42% 52% 52%;
+        }
+
+        .ios-glass-sheet.decor-hearts .card-garland-bar::before {
+            left: 48px;
+            right: 48px;
+            top: 9px;
+            height: 1px;
+            border-bottom: none;
+            background: linear-gradient(90deg, transparent, rgba(253, 164, 175, 0.55), transparent);
+        }
+
+        .ios-glass-sheet.decor-hearts .garland-bulb {
+            display: none;
+        }
+
+        .ios-glass-sheet.decor-hearts .garland-bulb:nth-child(-n+2) {
+            display: block;
+            top: 4px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50% 50% 50% 15%;
+            transform: rotate(-45deg);
+            background: linear-gradient(135deg, #fda4af, #f43f5e);
+        }
+
+        .ios-glass-sheet.decor-stars .card-garland-bar::before {
+            left: 36px;
+            right: 36px;
+            top: 9px;
+            height: 1.5px;
+            border-bottom: none;
+            background: linear-gradient(90deg, transparent, rgba(253, 224, 71, 0.5), rgba(248, 113, 113, 0.5), transparent);
+        }
+
+        .ios-glass-sheet.decor-stars .garland-bulb {
+            display: none;
+        }
+
+        .ios-glass-sheet.decor-stars .garland-bulb:nth-child(-n+3) {
+            display: block;
+            top: 4px;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            transform: rotate(45deg);
+            background: linear-gradient(135deg, #fde047, #ef4444);
+        }
+
+        .ios-glass-sheet.decor-spring .card-garland-bar::before {
+            left: 32px;
+            right: 32px;
+            top: 9px;
+            height: 1px;
+            border-bottom: none;
+            background: linear-gradient(90deg, transparent, rgba(249, 168, 212, 0.5), rgba(134, 239, 172, 0.5), transparent);
+        }
+
+        .ios-glass-sheet.decor-spring .garland-bulb {
+            display: none;
+        }
+
+        .ios-glass-sheet.decor-spring .garland-bulb:nth-child(-n+4) {
+            display: block;
+            top: 4px;
+            width: 10px;
+            height: 7px;
+            border-radius: 100% 0 100% 0;
+            background: linear-gradient(135deg, #f9a8d4, #86efac);
+        }
+
+        .ios-glass-sheet.decor-cosmos .card-garland-bar::before {
+            left: 38px;
+            right: 38px;
+            top: 3px;
+            height: 10px;
+            border-bottom: 1.5px solid rgba(125, 211, 252, 0.45);
+            border-radius: 0 0 100% 100%;
+        }
+
+        .ios-glass-sheet.decor-cosmos .garland-bulb {
+            display: none;
+        }
+
+        .ios-glass-sheet.decor-cosmos .garland-bulb:nth-child(-n+2) {
+            display: block;
+            top: 7px;
+            width: 7px;
+            height: 7px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 30%, #ffffff, #38bdf8 70%);
+        }
+
+        .ios-glass-sheet.decor-easter .card-garland-bar::before {
+            left: 40px;
+            right: 40px;
+            top: 9px;
+            height: 1px;
+            border-bottom: none;
+            background: linear-gradient(90deg, transparent, rgba(253, 230, 138, 0.48), transparent);
+        }
+
+        .ios-glass-sheet.decor-easter .garland-bulb {
+            display: none;
+        }
+
+        .ios-glass-sheet.decor-easter .garland-bulb:nth-child(-n+3) {
+            display: block;
+            top: 3px;
+            width: 8px;
+            height: 11px;
+            border-radius: 50% 50% 45% 45%;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .ios-glass-sheet.decor-victory .card-garland-bar::before {
+            left: 26px;
+            right: 26px;
+            top: 8px;
+            height: 3px;
+            border-bottom: none;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #f97316, #facc15, #f97316);
+            opacity: 0.75;
+        }
+
+        .ios-glass-sheet.decor-victory .garland-bulb {
+            display: none;
+        }
+
+        .ios-glass-sheet.decor-school .card-garland-bar::before {
+            left: 34px;
+            right: 34px;
+            top: 9px;
+            height: 1.5px;
+            border-bottom: none;
+            background: linear-gradient(90deg, transparent, rgba(252, 211, 77, 0.55), transparent);
+        }
+
+        .ios-glass-sheet.decor-school .garland-bulb {
+            display: none;
+        }
+
+        .ios-glass-sheet.decor-school .garland-bulb:nth-child(-n+3) {
+            display: block;
+            top: 3px;
+            width: 6px;
+            height: 10px;
+            border-radius: 2px;
+            background: linear-gradient(180deg, #fcd34d, #f59e0b);
+        }
+
+        .ios-glass-sheet.decor-orbit .card-garland-bar::before {
+            left: 44px;
+            right: 44px;
+            top: 9px;
+            height: 1px;
+            border-bottom: none;
+            background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.35), transparent);
+        }
+
+        .ios-glass-sheet.decor-orbit .garland-bulb {
+            display: none;
+        }
+
+        @keyframes bulbTwinkle {
+            0%, 100% {
+                opacity: 0.55;
+                transform: translateY(0px) scale(0.92);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(1.5px) scale(1.12);
+            }
+        }
+
+        /* Тонкие стеклянные уголки по краям карточки */
+        .glass-corner-accent {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.58;
+            border-color: var(--card-accent, rgba(253, 224, 71, 0.72));
+            transition: border-color 0.35s ease, opacity 0.35s ease;
+        }
+
+        .glass-corner-accent.is-tl {
+            top: 10px;
+            left: 10px;
+            border-top: 1.5px solid;
+            border-left: 1.5px solid;
+            border-top-left-radius: 8px;
+        }
+
+        .glass-corner-accent.is-tr {
+            top: 10px;
+            right: 10px;
+            border-top: 1.5px solid;
+            border-right: 1.5px solid;
+            border-top-right-radius: 8px;
+        }
+
+        .glass-corner-accent.is-bl {
+            bottom: 10px;
+            left: 10px;
+            border-bottom: 1.5px solid;
+            border-left: 1.5px solid;
+            border-bottom-left-radius: 8px;
+        }
+
+        .glass-corner-accent.is-br {
+            bottom: 10px;
+            right: 10px;
+            border-bottom: 1.5px solid;
+            border-right: 1.5px solid;
+            border-bottom-right-radius: 8px;
+        }
+
+        /* Тематическая плашка праздника */
+        #holiday-ribbon-banner {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 10px;
+            padding: 6px 16px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            transition: all 0.35s ease;
+        }
+
+        .ios-glass-sheet.is-holiday-theme {
+            background: linear-gradient(
+                145deg,
+                rgba(255, 214, 153, 0.024) 0%,
+                rgba(216, 180, 254, 0.012) 48%,
+                rgba(244, 114, 182, 0.02) 100%
+            );
+            border-color: rgba(253, 224, 71, 0.16);
+            box-shadow:
+                0 14px 38px -18px rgba(0, 0, 0, 0.36),
+                0 8px 22px -10px rgba(236, 72, 153, 0.1),
+                inset 0 1px 1.5px rgba(255, 255, 255, 0.22),
+                inset 0 -1.5px 5px rgba(251, 191, 36, 0.05);
+        }
+
+        .ios-glass-sheet.is-holiday-theme .glass-liquid-layer::after {
+            background: conic-gradient(
+                from 120deg at 50% 50%,
+                rgba(255, 255, 255, 0) 0deg,
+                rgba(253, 224, 71, 0.08) 70deg,
+                rgba(244, 114, 182, 0.09) 140deg,
+                rgba(192, 132, 252, 0.07) 220deg,
+                rgba(255, 255, 255, 0) 360deg
+            );
+            animation: liquidCausticSpin 10s linear infinite;
+            opacity: 0.48;
+        }
+
+        .ios-glass-sheet.is-countdown-theme {
+            background: linear-gradient(
+                145deg,
+                rgba(125, 211, 252, 0.018) 0%,
+                rgba(129, 140, 248, 0.01) 52%,
+                rgba(56, 189, 248, 0.016) 100%
+            );
+            border-color: rgba(125, 211, 252, 0.12);
+        }
+
+        @keyframes liquidCausticSpin {
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+            50% {
+                transform: rotate(180deg) scale(1.06);
+            }
+            100% {
+                transform: rotate(360deg) scale(1);
+            }
+        }
+
+        #greeting-headline {
+            font-size: clamp(1.25rem, 4.4vw, 2.2rem);
+            line-height: 1.14;
+            letter-spacing: -0.015em;
+            filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.5));
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #greeting-body {
+            max-width: min(46ch, 100%);
+            font-size: clamp(0.84rem, 2.6vw, 1.06rem);
+            line-height: 1.52;
+            color: rgba(255, 255, 255, 0.88);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Блок обратного отсчёта в стиле iOS */
+        #countdown-grid {
+            display: none;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: clamp(5px, 1.8vw, 11px);
+            width: 100%;
+            margin-bottom: clamp(12px, 2.4vw, 18px);
+        }
+
+        #countdown-grid.is-active {
+            display: grid;
+        }
+
+        /* Адаптация для низких и альбомных экранов смартфонов/планшетов */
+        @media (max-height: 540px) {
+            #greeting-card {
+                padding-top: max(36px, calc(env(safe-area-inset-top) + 22px));
+                padding-bottom: max(10px, env(safe-area-inset-bottom));
+            }
+
+            .ios-glass-sheet {
+                width: min(94vw, 680px);
+                padding: 12px 18px;
+                border-radius: 22px;
+            }
+
+            .card-garland-bar {
+                height: 16px;
+                margin-bottom: 4px;
+            }
+
+            #card-top-prop {
+                top: -24px;
+                width: 56px;
+                height: 44px;
+            }
+
+            #holiday-ribbon-banner {
+                margin-bottom: 6px;
+                padding: 4px 12px;
+                font-size: 10px;
+            }
+
+            #greeting-body {
+                max-width: 62ch;
+                font-size: 0.84rem;
+                line-height: 1.38;
+                margin-bottom: 10px;
+            }
+
+            .ios-time-box {
+                padding: 6px 4px;
+                border-radius: 12px;
+            }
+        }
+
+        /* Адаптация для крупных планшетов и десктопов */
+        @media (min-width: 1024px) {
+            .ios-glass-sheet {
+                width: min(76vw, 640px);
+                padding: 28px 36px;
+            }
+        }
+
+        /* Адаптация для ультрашироких экранов и очень узких телефонов */
+        @media (min-width: 1440px) {
+            .ios-glass-sheet {
+                width: min(62vw, 720px);
+                padding: 32px 42px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .ios-glass-sheet {
+                width: 96vw;
+                padding: 12px 12px;
+                border-radius: 20px;
+            }
+
+            #holiday-ribbon-banner {
+                font-size: 9.5px;
+                padding: 5px 11px;
+                letter-spacing: 0.08em;
+            }
+
+            .ios-pill-badge {
+                padding: 7px 14px;
+                font-size: 10px;
+                letter-spacing: 0.14em;
+            }
+        }
+
+        .ios-time-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(8px, 2.2vw, 12px) 4px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow:
+                0 8px 18px -8px rgba(0, 0, 0, 0.35),
+                inset 0 1px 1px rgba(255, 255, 255, 0.22);
+            animation: timerBoxFloat 4.2s ease-in-out infinite;
+        }
+
+        .ios-time-box:nth-child(2) {
+            animation-delay: 0.35s;
+        }
+
+        .ios-time-box:nth-child(3) {
+            animation-delay: 0.7s;
+        }
+
+        .ios-time-box:nth-child(4) {
+            animation-delay: 1.05s;
+        }
+
+        @keyframes timerBoxFloat {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+
+        .ios-time-val {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-weight: 900;
+            font-size: clamp(1.15rem, 4.2vw, 1.72rem);
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+            background: linear-gradient(180deg, #ffffff 0%, #e9d5ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .ios-time-label {
+            margin-top: 3px;
+            font-size: clamp(0.6rem, 2vw, 0.72rem);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.65);
+        }
+
+        /* Кнопка «Смотреть» в стиле iOS */
+        #watch-holiday-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin-bottom: 14px;
+            padding: 10px 22px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.55), rgba(236, 72, 153, 0.55));
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 10px 25px -6px rgba(168, 85, 247, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            color: #ffffff;
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            animation: watchPulseGlow 3.2s ease-in-out infinite;
+        }
+
+        #watch-holiday-btn.is-visible {
+            display: inline-flex;
+        }
+
+        #watch-holiday-btn:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes watchPulseGlow {
+            0%, 100% {
+                box-shadow: 0 10px 25px -6px rgba(168, 85, 247, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            }
+            50% {
+                box-shadow: 0 14px 32px -4px rgba(236, 72, 153, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+            }
+        }
+
+        .ios-pill-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 20px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Полноэкранный видеоплеер */
+        #holiday-video-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(4, 3, 12, 0.82);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        #holiday-video-overlay.is-open {
+            display: flex;
+        }
+
+        #like-video-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+            padding: 12px 26px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        #like-video-btn.is-liked {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.72), rgba(236, 72, 153, 0.72));
+            border-color: rgba(251, 113, 133, 0.85);
+            box-shadow: 0 10px 28px -6px rgba(244, 63, 94, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+
+        #like-video-btn:active {
+            transform: scale(0.92);
+        }
+
+        .ios-stagger-item {
+            opacity: 0;
+            transform: translateY(18px) scale(0.97);
+            filter: blur(6px);
+        }
+
+        #greeting-card.is-visible .ios-stagger-1 {
+            animation: iosSpringIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+        }
+
+        #greeting-card.is-visible .ios-stagger-2 {
+            animation: iosSpringIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards;
+        }
+
+        #greeting-card.is-visible .ios-stagger-3 {
+            animation: iosSpringIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
+        }
+
+        @keyframes iosSpringIn {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Маленькая кнопка воспроизведения музыки из Telegram-бота -->
+    <button id="music-bot-btn" type="button" title="Музыка из бота" aria-label="Музыка из бота">
+        <svg id="music-bot-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <span id="music-bot-label">Музыка</span>
+    </button>
+
+    <!-- Контейнер для поздравительной карточки поверх единого звёздного неба -->
+    <div id="greeting-card">
+        <div id="ios-glass-card" class="ios-glass-sheet flex flex-col items-center">
+            <div class="glass-liquid-layer" aria-hidden="true"></div>
+            <svg id="card-top-prop" viewBox="0 0 96 76" fill="none" aria-hidden="true"></svg>
+            <span class="glass-corner-accent is-tl" aria-hidden="true"></span>
+            <span class="glass-corner-accent is-tr" aria-hidden="true"></span>
+            <span class="glass-corner-accent is-bl" aria-hidden="true"></span>
+            <span class="glass-corner-accent is-br" aria-hidden="true"></span>
+            <div id="card-garland-bar" class="card-garland-bar ios-stagger-item ios-stagger-1" aria-hidden="true">
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+            </div>
+            <div id="holiday-ribbon-banner" class="ios-stagger-item ios-stagger-1" aria-hidden="true">
+                <svg id="holiday-ribbon-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></svg>
+                <span id="holiday-ribbon-label">Праздник</span>
+            </div>
+            <h2 id="greeting-headline" class="ios-stagger-item ios-stagger-1 font-display font-black uppercase tracking-tight mb-3 sm:mb-4 bg-gradient-to-b from-white via-white to-purple-200 bg-clip-text text-transparent">
+                С ПРАЗДНИКОМ!
+            </h2>
+            <p id="greeting-body" class="ios-stagger-item ios-stagger-2 text-white/85 font-normal mb-5 sm:mb-6">
+                Загрузка праздничного календаря...
+            </p>
+            <div id="countdown-grid" class="ios-stagger-item ios-stagger-2" aria-label="Обратный отсчёт до праздника">
+                <div class="ios-time-box">
+                    <span id="cd-days" class="ios-time-val">00</span>
+                    <span id="cd-days-lbl" class="ios-time-label">дней</span>
+                </div>
+                <div class="ios-time-box">
+                    <span id="cd-hours" class="ios-time-val">00</span>
+                    <span id="cd-hours-lbl" class="ios-time-label">часов</span>
+                </div>
+                <div class="ios-time-box">
+                    <span id="cd-mins" class="ios-time-val">00</span>
+                    <span id="cd-mins-lbl" class="ios-time-label">минут</span>
+                </div>
+                <div class="ios-time-box">
+                    <span id="cd-secs" class="ios-time-val">00</span>
+                    <span id="cd-secs-lbl" class="ios-time-label">секунд</span>
+                </div>
+            </div>
+            <button id="watch-holiday-btn" type="button" class="ios-stagger-item ios-stagger-3">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>Смотреть</span>
+            </button>
+            <div id="greeting-signature" class="ios-stagger-item ios-stagger-3 ios-pill-badge font-display text-[11px] sm:text-xs tracking-[0.22em] uppercase text-purple-200 font-extrabold">
+                В реальном времени
+            </div>
+        </div>
+    </div>
+
+    <!-- Полноэкранный плеер для видео с сервера-бота -->
+    <div id="holiday-video-overlay">
+        <button id="close-video-btn" type="button" aria-label="Закрыть видео" title="Закрыть видео" style="position:fixed;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));z-index:50;width:44px;height:44px;" class="flex items-center justify-center rounded-full bg-white/15 hover:bg-white/25 active:scale-90 transition-all border border-white/25 text-white backdrop-blur-md shadow-lg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        <div class="flex flex-col items-center justify-center w-full max-w-2xl">
+            <video id="holiday-video-player" playsinline controls class="max-w-full max-h-[75dvh] rounded-3xl shadow-2xl border border-white/20 bg-black"></video>
+            <p id="holiday-video-status-note" class="mt-3 text-xs sm:text-sm text-white/75 text-center px-4 hidden"></p>
+            <button id="like-video-btn" type="button" aria-label="Поставить лайк видео">
+                <svg id="like-video-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <span id="like-video-label">Нравится</span>
+            </button>
+        </div>
+    </div>
+
+    <canvas id="cinema-canvas"></canvas>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Инициализация Telegram WebApp при наличии API
+            if (window.Telegram && window.Telegram.WebApp) {
+                try {
+                    window.Telegram.WebApp.ready();
+                    window.Telegram.WebApp.expand();
+                } catch (_) {}
+            }
+
+            // Конфигурация подключения к Telegram-боту
+            const BOT_SERVER_CONFIG = {
+                BOT_USERNAME: 'ИмяВашегоБота_bot',
+                MINI_APP_SHORT_NAME: '',
+                BOT_TOKEN: '9277844481:AAGd-D1jY57tMINk_VPEdORc2AP5D6hLNLQ',
+                CHAT_ID: '',
+                STORAGE_KEY: 'ios_tg_bot_server_v4',
+                MEDIA_STORAGE_KEY: 'holiday_card_bot_media_v2',
+                VIDEO_TAG: '#HOLIDAY_VIDEO'
+            };
+
+            // Ссылки на элементы DOM
+            const canvas = document.getElementById('cinema-canvas');
+            const ctx = canvas ? canvas.getContext('2d') : null;
+            const musicBotBtn = document.getElementById('music-bot-btn');
+            const musicBotLabel = document.getElementById('music-bot-label');
+            const watchHolidayBtn = document.getElementById('watch-holiday-btn');
+
+            const holidayVideoOverlay = document.getElementById('holiday-video-overlay');
+            const holidayVideoPlayer = document.getElementById('holiday-video-player');
+            const holidayVideoStatusNote = document.getElementById('holiday-video-status-note');
+            const closeVideoBtn = document.getElementById('close-video-btn');
+            const likeVideoBtn = document.getElementById('like-video-btn');
+            const likeVideoIcon = document.getElementById('like-video-icon');
+            const likeVideoLabel = document.getElementById('like-video-label');
+
+            const greetingCard = document.getElementById('greeting-card');
+            const glassSheet = document.getElementById('ios-glass-card');
+            const glassLiquidLayer = glassSheet ? glassSheet.querySelector('.glass-liquid-layer') : null;
+            const cardTopProp = document.getElementById('card-top-prop');
+            const cardGarlandBar = document.getElementById('card-garland-bar');
+            const holidayRibbonBanner = document.getElementById('holiday-ribbon-banner');
+            const holidayRibbonIcon = document.getElementById('holiday-ribbon-icon');
+            const holidayRibbonLabel = document.getElementById('holiday-ribbon-label');
+            const headlineEl = document.getElementById('greeting-headline');
+            const bodyEl = document.getElementById('greeting-body');
+            const signatureEl = document.getElementById('greeting-signature');
+            const countdownGrid = document.getElementById('countdown-grid');
+            const cdDaysEl = document.getElementById('cd-days');
+            const cdHoursEl = document.getElementById('cd-hours');
+            const cdMinsEl = document.getElementById('cd-mins');
+            const cdSecsEl = document.getElementById('cd-secs');
+            const cdDaysLbl = document.getElementById('cd-days-lbl');
+            const cdHoursLbl = document.getElementById('cd-hours-lbl');
+            const cdMinsLbl = document.getElementById('cd-mins-lbl');
+            const cdSecsLbl = document.getElementById('cd-secs-lbl');
+
+            // Состояние приложения
+            let activeHolidayObj = null;
+            let lastModeKey = '';
+            let greetingShown = false;
+            let isPlaying = false;
+            let startTime = 0;
+            let clockTimer = null;
+            let isActualHolidayToday = false;
+
+            let cachedServerVideoUrl = '';
+            let cachedVideoUpdateId = 0;
+            let cachedVideoFileId = '';
+            let cachedServerAudioUrl = '';
+            let cachedAudioUpdateId = 0;
+            let cachedAudioFileId = '';
+            let isAudioPlaying = false;
+            const botAudioPlayer = typeof Audio !== 'undefined' ? new Audio() : null;
+            if (botAudioPlayer) {
+                botAudioPlayer.loop = true;
+                botAudioPlayer.preload = 'auto';
+                botAudioPlayer.addEventListener('ended', function () {
+                    if (!isAudioPlaying) return;
+                    botAudioPlayer.currentTime = 0;
+                    botAudioPlayer.play().catch(function () {});
+                });
+            }
+            let isSyncingMedia = false;
+            let videoMonitorTimer = null;
+
+            // Текущая цветовая и сценическая тема фона
+            let activeSkyTheme = {
+                skyTop: '#020512',
+                skyMid: '#08122b',
+                skyLow: '#11224a',
+                auroraA: 'rgba(56, 189, 248, 0.14)',
+                auroraB: 'rgba(129, 140, 248, 0.14)',
+                sceneType: 'default'
+            };
+
+            // Склонение числительных для обратного отсчёта
+            function pluralize(num, forms) {
+                const n = Math.abs(num) % 100;
+                const n1 = n % 10;
+                if (n > 10 && n < 20) return forms[2];
+                if (n1 > 1 && n1 < 5) return forms[1];
+                if (n1 === 1) return forms[0];
+                return forms[2];
+            }
+
+            // Расчёт даты православной Пасхи по григорианскому календарю
+            function getOrthodoxEaster(year) {
+                const a = year % 19;
+                const b = year % 4;
+                const c = year % 7;
+                const d = (19 * a + 15) % 30;
+                const e = (2 * b + 4 * c + 6 * d + 6) % 7;
+                const totalDays = 22 + d + e + 13;
+                const dateObj = new Date(year, 2, 1 + totalDays);
+                return {
+                    month: dateObj.getMonth() + 1,
+                    day: dateObj.getDate()
+                };
+            }
+
+            // Тактильный отклик Telegram WebApp
+            function triggerHaptic(type) {
+                try {
+                    const hf = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback;
+                    if (!hf) return;
+                    if (type === 'success' && hf.notificationOccurred) {
+                        hf.notificationOccurred('success');
+                    } else if (hf.impactOccurred) {
+                        hf.impactOccurred(type || 'light');
+                    }
+                } catch (_) {}
+            }
+
+            const lastGreetingIndexByKey = {};
+
+            // Подбор поздравления без мгновенного повтора
+            function pickUniqueGreeting(holiday) {
+                if (!holiday) {
+                    return 'С праздником! Пусть каждый день приносит радость, тепло и вдохновение.';
+                }
+                const list = Array.isArray(holiday.greetings) && holiday.greetings.length > 0
+                    ? holiday.greetings
+                    : ['С праздником! Желаю счастья, здоровья и светлых эмоций!'];
+                const accents = Array.isArray(holiday.accents) && holiday.accents.length > 0
+                    ? holiday.accents
+                    : ['Пусть удача сопровождает вас во всём!'];
+
+                const key = String(holiday.month) + '-' + String(holiday.day);
+                const prev = lastGreetingIndexByKey[key] || { g: -1, a: -1 };
+
+                let gIdx = Math.floor(Math.random() * list.length);
+                if (list.length > 1 && gIdx === prev.g) {
+                    gIdx = (gIdx + 1) % list.length;
+                }
+
+                let aIdx = Math.floor(Math.random() * accents.length);
+                if (accents.length > 1 && aIdx === prev.a) {
+                    aIdx = (aIdx + 1) % accents.length;
+                }
+
+                lastGreetingIndexByKey[key] = { g: gIdx, a: aIdx };
+                return list[gIdx] + ' ' + accents[aIdx];
+            }
+
+            // Оформление, палитры и SVG-элементы для каждого праздника
+            const HOLIDAY_ORNAMENTS = {
+                '1-1': {
+                    label: 'Новый год',
+                    decorClass: 'decor-garland',
+                    ribbonStyle: 'pill',
+                    accentColor: '#fde047',
+                    bulbs: ['#fde047', '#fb7185', '#38bdf8', '#4ade80'],
+                    skyTop: '#05091d',
+                    skyMid: '#0e1938',
+                    skyLow: '#182b54',
+                    auroraA: 'rgba(56, 189, 248, 0.14)',
+                    auroraB: 'rgba(251, 191, 36, 0.12)',
+                    sceneType: 'ny_cabin_forest',
+                    iconSvg: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>',
+                    propSvg: '<defs><linearGradient id="nyHatGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff4d6d"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#881337"/></linearGradient><linearGradient id="nyFurGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e2e8f0"/></linearGradient></defs><path d="M16 54C19 25 38 11 63 18C75 21 82 32 84 44L20 54Z" fill="url(#nyHatGrad)" stroke="#fda4af" stroke-width="1.4"/><path d="M58 17.5C70 21 78 30 81.5 42" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.45"/><path d="M16 54C24 44 40 37 56 35" stroke="#7f1d1d" stroke-width="2" stroke-linecap="round" opacity="0.45"/><rect x="11" y="49" width="48" height="14" rx="7" fill="url(#nyFurGrad)" stroke="#cbd5e1" stroke-width="1.2"/><circle cx="84" cy="46" r="8.5" fill="url(#nyFurGrad)" stroke="#cbd5e1" stroke-width="1.2"/><circle cx="82" cy="44" r="2.5" fill="#ffffff" opacity="0.85"/>'
+                },
+                '1-7': {
+                    label: 'Рождество',
+                    decorClass: 'decor-garland',
+                    ribbonStyle: 'seal',
+                    accentColor: '#fef08a',
+                    bulbs: ['#fef08a', '#e0e7ff', '#fde68a', '#93c5fd'],
+                    skyTop: '#060a1f',
+                    skyMid: '#131b42',
+                    skyLow: '#26295c',
+                    auroraA: 'rgba(250, 204, 21, 0.17)',
+                    auroraB: 'rgba(165, 180, 252, 0.16)',
+                    sceneType: 'winter_night',
+                    iconSvg: '<path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"></path>',
+                    propSvg: '<defs><radialGradient id="xmasStarGrad" cx="45%" cy="35%" r="65%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="55%" stop-color="#facc15"/><stop offset="100%" stop-color="#ca8a04"/></radialGradient></defs><path d="M48 9L53.4 22.2L67.6 23.4L56.8 32.7L60.1 46.7L48 39.2L35.9 46.7L39.2 32.7L28.4 23.4L42.6 22.2L48 9Z" fill="url(#xmasStarGrad)" stroke="#fef08a" stroke-width="1.5"/><circle cx="48" cy="28.5" r="4.2" fill="#ffffff" opacity="0.85"/>'
+                },
+                '1-14': {
+                    label: 'Старый Новый год',
+                    decorClass: 'decor-cosmos',
+                    ribbonStyle: 'pill',
+                    accentColor: '#bae6fd',
+                    bulbs: ['#bae6fd', '#fde047', '#a5b4fc', '#e0f2fe'],
+                    skyTop: '#050c1e',
+                    skyMid: '#0e2242',
+                    skyLow: '#1c3966',
+                    auroraA: 'rgba(56, 189, 248, 0.17)',
+                    auroraB: 'rgba(250, 204, 21, 0.14)',
+                    sceneType: 'winter_night',
+                    iconSvg: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>',
+                    propSvg: '<defs><linearGradient id="moonPropGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><path d="M56 14A20 20 0 1 0 76 40 16 16 0 1 1 56 14Z" fill="url(#moonPropGrad)" stroke="#fef08a" stroke-width="1.4"/><circle cx="31" cy="22" r="3.5" fill="#7dd3fc"/>'
+                },
+                '1-25': {
+                    label: 'День студента',
+                    decorClass: 'decor-school',
+                    ribbonStyle: 'frame',
+                    accentColor: '#7dd3fc',
+                    bulbs: ['#7dd3fc', '#c4b5fd', '#fde047', '#93c5fd'],
+                    skyTop: '#06091e',
+                    skyMid: '#131947',
+                    skyLow: '#1d2d69',
+                    auroraA: 'rgba(99, 102, 241, 0.18)',
+                    auroraB: 'rgba(56, 189, 248, 0.15)',
+                    sceneType: 'default',
+                    iconSvg: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path>',
+                    propSvg: '<polygon points="48,14 78,29 48,44 18,29" fill="#2563eb" stroke="#93c5fd" stroke-width="1.5"/><path d="M29 37V49C29 54.5 37.5 58 48 58C58.5 58 67 54.5 67 49V37" fill="#1e40af" stroke="#93c5fd" stroke-width="1.4"/><path d="M74 31V51" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/><circle cx="74" cy="53.5" r="3.8" fill="#fde047"/>'
+                },
+                '2-14': {
+                    label: 'День влюблённых',
+                    decorClass: 'decor-hearts',
+                    ribbonStyle: 'heart',
+                    accentColor: '#fda4af',
+                    bulbs: ['#fb7185', '#f472b6', '#fda4af', '#fde047'],
+                    skyTop: '#160514',
+                    skyMid: '#360928',
+                    skyLow: '#540e39',
+                    auroraA: 'rgba(244, 63, 94, 0.22)',
+                    auroraB: 'rgba(236, 72, 153, 0.18)',
+                    sceneType: 'romance_sky',
+                    iconSvg: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>',
+                    propSvg: '<defs><linearGradient id="heartPropGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="60%" stop-color="#e11d48"/><stop offset="100%" stop-color="#9f1239"/></linearGradient></defs><path d="M51 56C51 56 24 41 24 25.5C24 19 29 14.5 35 14.5C40 14.5 44.5 17.5 51 23.5C57.5 17.5 62 14.5 67 14.5C73 14.5 78 19 78 25.5C78 41 51 56 51 56Z" fill="url(#heartPropGrad)" stroke="#fda4af" stroke-width="1.6"/><path d="M32 22.5C34.5 19.5 38.5 19.5 41 21" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>'
+                },
+                '2-23': {
+                    label: '23 февраля',
+                    decorClass: 'decor-stars',
+                    ribbonStyle: 'frame',
+                    accentColor: '#fca5a5',
+                    bulbs: ['#ef4444', '#fde047', '#f87171', '#facc15'],
+                    skyTop: '#130709',
+                    skyMid: '#2b1016',
+                    skyLow: '#421922',
+                    auroraA: 'rgba(239, 68, 68, 0.19)',
+                    auroraB: 'rgba(250, 204, 21, 0.16)',
+                    sceneType: 'default',
+                    iconSvg: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
+                    propSvg: '<polygon points="50,12 56.2,25.2 70.5,27.1 60.1,37.2 62.6,51.4 50,44.5 37.4,51.4 39.9,37.2 29.5,27.1 43.8,25.2" fill="#f59e0b" stroke="#fde047" stroke-width="1.6"/><circle cx="50" cy="32" r="4.8" fill="#dc2626"/>'
+                },
+                '3-8': {
+                    label: '8 марта',
+                    decorClass: 'decor-spring',
+                    ribbonStyle: 'petal',
+                    accentColor: '#f9a8d4',
+                    bulbs: ['#f472b6', '#f9a8d4', '#86efac', '#fde047'],
+                    skyTop: '#14061b',
+                    skyMid: '#2e0d38',
+                    skyLow: '#4a1452',
+                    auroraA: 'rgba(236, 72, 153, 0.2)',
+                    auroraB: 'rgba(74, 222, 128, 0.14)',
+                    sceneType: 'spring_blossom',
+                    iconSvg: '<path d="M12 7.5a4.5 4.5 0 1 1 4.5 4.5M12 7.5A4.5 4.5 0 1 0 7.5 12M12 7.5V9m0 6v1.5M7.5 12H9m6 0h1.5"></path><circle cx="12" cy="12" r="2.5"></circle>',
+                    propSvg: '<defs><linearGradient id="tulipGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#db2777"/></linearGradient></defs><path d="M51 58V37" stroke="#4ade80" stroke-width="3.4" stroke-linecap="round"/><path d="M51 48C40 48 34 42 34 36C42 36 48 41 51 48Z" fill="#22c55e"/><path d="M51 44C62 44 68 38 68 32C60 32 54 37 51 44Z" fill="#4ade80"/><path d="M39 35C39 22 45 15 51 15C57 15 63 22 63 35C63 40.5 57.5 43.5 51 43.5C44.5 43.5 39 40.5 39 35Z" fill="url(#tulipGrad)" stroke="#f9a8d4" stroke-width="1.5"/>'
+                },
+                '4-12': {
+                    label: 'День космонавтики',
+                    decorClass: 'decor-cosmos',
+                    ribbonStyle: 'orbit',
+                    accentColor: '#7dd3fc',
+                    bulbs: ['#38bdf8', '#c084fc', '#e2e8f0', '#fde047'],
+                    skyTop: '#030717',
+                    skyMid: '#0b1838',
+                    skyLow: '#182b5c',
+                    auroraA: 'rgba(56, 189, 248, 0.2)',
+                    auroraB: 'rgba(168, 85, 247, 0.17)',
+                    sceneType: 'deep_cosmos',
+                    iconSvg: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>',
+                    propSvg: '<circle cx="50" cy="34" r="15" fill="#4f46e5" stroke="#a5b4fc" stroke-width="1.5"/><ellipse cx="50" cy="34" rx="29" ry="8" transform="rotate(-22 50 34)" fill="none" stroke="#38bdf8" stroke-width="2.8"/><circle cx="74" cy="17" r="3.4" fill="#fde047"/>'
+                },
+                'easter': {
+                    label: 'Светлая Пасха',
+                    decorClass: 'decor-easter',
+                    ribbonStyle: 'seal',
+                    accentColor: '#fde68a',
+                    bulbs: ['#fde68a', '#86efac', '#f9a8d4', '#93c5fd'],
+                    skyTop: '#08121f',
+                    skyMid: '#152942',
+                    skyLow: '#244263',
+                    auroraA: 'rgba(250, 204, 21, 0.18)',
+                    auroraB: 'rgba(52, 211, 153, 0.16)',
+                    sceneType: 'spring_blossom',
+                    iconSvg: '<path d="M12 3c-4.5 0-8 6.2-8 11.5C4 18.6 7.6 21 12 21s8-2.4 8-6.5C20 9.2 16.5 3 12 3z"></path>',
+                    propSvg: '<path d="M50 13C40 13 33 26 33 38C33 48 40.5 54 50 54C59.5 54 67 48 67 38C67 26 60 13 50 13Z" fill="#fde68a" stroke="#fef08a" stroke-width="1.6"/><path d="M35.5 34C41 30 45.5 38 50 34C54.5 30 59 38 64.5 34" fill="none" stroke="#f472b6" stroke-width="2.8" stroke-linecap="round"/><path d="M37 42.5C42.5 39.5 46.5 45.5 50 42.5C53.5 39.5 57.5 45.5 63 42.5" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round"/>'
+                },
+                '5-1': {
+                    label: 'Праздник весны',
+                    decorClass: 'decor-spring',
+                    ribbonStyle: 'pill',
+                    accentColor: '#86efac',
+                    bulbs: ['#86efac', '#fde047', '#6ee7b7', '#f9a8d4'],
+                    skyTop: '#051514',
+                    skyMid: '#0d2e29',
+                    skyLow: '#18473e',
+                    auroraA: 'rgba(52, 211, 153, 0.18)',
+                    auroraB: 'rgba(250, 204, 21, 0.15)',
+                    sceneType: 'spring_blossom',
+                    iconSvg: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>',
+                    propSvg: '<circle cx="50" cy="34" r="13" fill="#facc15" stroke="#fef08a" stroke-width="1.6"/><path d="M50 13V18M50 50V55M29 34H34M66 34H71M35.2 19.2L38.8 22.8M61.2 45.2L64.8 48.8M64.8 19.2L61.2 22.8M38.8 45.2L35.2 48.8" stroke="#fde047" stroke-width="2.8" stroke-linecap="round"/>'
+                },
+                '5-9': {
+                    label: 'День Победы',
+                    decorClass: 'decor-victory',
+                    ribbonStyle: 'frame',
+                    accentColor: '#fdba74',
+                    bulbs: ['#f97316', '#fde047', '#fb923c', '#facc15'],
+                    skyTop: '#140906',
+                    skyMid: '#2e160d',
+                    skyLow: '#4a2414',
+                    auroraA: 'rgba(249, 115, 22, 0.21)',
+                    auroraB: 'rgba(250, 204, 21, 0.17)',
+                    sceneType: 'victory_fireworks',
+                    iconSvg: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>',
+                    propSvg: '<path d="M32 49C26 39 27 24 36 16" fill="none" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/><path d="M68 49C74 39 73 24 64 16" fill="none" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/><polygon points="50,19 54.2,28 64,29.3 57,36.2 58.6,46 50,41.4 41.4,46 43,36.2 36,29.3 45.8,28" fill="#f97316" stroke="#fde047" stroke-width="1.5"/>'
+                },
+                '6-1': {
+                    label: 'День защиты детей',
+                    decorClass: 'decor-garland',
+                    ribbonStyle: 'pill',
+                    accentColor: '#7dd3fc',
+                    bulbs: ['#38bdf8', '#f472b6', '#fde047', '#4ade80'],
+                    skyTop: '#051024',
+                    skyMid: '#0f274d',
+                    skyLow: '#1b3e73',
+                    auroraA: 'rgba(56, 189, 248, 0.2)',
+                    auroraB: 'rgba(244, 114, 182, 0.16)',
+                    sceneType: 'default',
+                    iconSvg: '<circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line>',
+                    propSvg: '<ellipse cx="50" cy="30" rx="15" ry="17" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5"/><polygon points="50,47 46.5,52.5 53.5,52.5" fill="#38bdf8"/><path d="M50 52.5C47.5 57 52.5 60 50 65" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>'
+                },
+                '6-12': {
+                    label: 'День России',
+                    decorClass: 'decor-victory',
+                    ribbonStyle: 'frame',
+                    accentColor: '#93c5fd',
+                    bulbs: ['#f8fafc', '#60a5fa', '#f87171', '#93c5fd'],
+                    skyTop: '#060c24',
+                    skyMid: '#122152',
+                    skyLow: '#21367a',
+                    auroraA: 'rgba(59, 130, 246, 0.2)',
+                    auroraB: 'rgba(239, 68, 68, 0.16)',
+                    sceneType: 'victory_fireworks',
+                    iconSvg: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line>',
+                    propSvg: '<line x1="30" y1="14" x2="30" y2="59" stroke="#fde047" stroke-width="3.2" stroke-linecap="round"/><rect x="31.5" y="15.5" width="37" height="8.5" fill="#ffffff"/><rect x="31.5" y="24" width="37" height="8.5" fill="#2563eb"/><rect x="31.5" y="32.5" width="37" height="8.5" fill="#ef4444"/>'
+                },
+                '7-8': {
+                    label: 'День семьи и любви',
+                    decorClass: 'decor-hearts',
+                    ribbonStyle: 'petal',
+                    accentColor: '#fde047',
+                    bulbs: ['#fde047', '#f9a8d4', '#fef08a', '#fda4af'],
+                    skyTop: '#091418',
+                    skyMid: '#162d36',
+                    skyLow: '#244754',
+                    auroraA: 'rgba(250, 204, 21, 0.16)',
+                    auroraB: 'rgba(244, 114, 182, 0.15)',
+                    sceneType: 'romance_sky',
+                    iconSvg: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>',
+                    propSvg: '<circle cx="50" cy="33" r="6.8" fill="#fde047"/><ellipse cx="50" cy="20" rx="5" ry="7" fill="#ffffff"/><ellipse cx="50" cy="46" rx="5" ry="7" fill="#ffffff"/><ellipse cx="37" cy="33" rx="7" ry="5" fill="#ffffff"/><ellipse cx="63" cy="33" rx="7" ry="5" fill="#ffffff"/>'
+                },
+                '9-1': {
+                    label: 'День знаний',
+                    decorClass: 'decor-school',
+                    ribbonStyle: 'frame',
+                    accentColor: '#fcd34d',
+                    bulbs: ['#fcd34d', '#fb923c', '#fef08a', '#f59e0b'],
+                    skyTop: '#130e05',
+                    skyMid: '#2e220c',
+                    skyLow: '#4a3613',
+                    auroraA: 'rgba(250, 204, 21, 0.19)',
+                    auroraB: 'rgba(251, 146, 60, 0.16)',
+                    sceneType: 'default',
+                    iconSvg: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>',
+                    propSvg: '<path d="M38 43C38 28 44 19 50 19C56 19 62 28 62 43H38Z" fill="#fbbf24" stroke="#fef08a" stroke-width="1.5"/><rect x="34" y="43" width="32" height="6" rx="3" fill="#f59e0b"/><circle cx="50" cy="53" r="4.4" fill="#fde047"/>'
+                },
+                '10-5': {
+                    label: 'День учителя',
+                    decorClass: 'decor-stars',
+                    ribbonStyle: 'seal',
+                    accentColor: '#e9d5ff',
+                    bulbs: ['#e9d5ff', '#fde047', '#c084fc', '#fef08a'],
+                    skyTop: '#110621',
+                    skyMid: '#260d47',
+                    skyLow: '#3d156e',
+                    auroraA: 'rgba(168, 85, 247, 0.2)',
+                    auroraB: 'rgba(250, 204, 21, 0.15)',
+                    sceneType: 'default',
+                    iconSvg: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>',
+                    propSvg: '<path d="M50 21C41 16.5 31 18 26 21V48C31 45 41 43.5 50 48C59 43.5 69 45 74 48V21C69 18 59 16.5 50 21Z" fill="#c084fc" stroke="#f3e8ff" stroke-width="1.5"/><line x1="50" y1="21" x2="50" y2="48" stroke="#ffffff" stroke-width="2"/>'
+                },
+                '11-4': {
+                    label: 'День единства',
+                    decorClass: 'decor-cosmos',
+                    ribbonStyle: 'pill',
+                    accentColor: '#bae6fd',
+                    bulbs: ['#bae6fd', '#6ee7b7', '#93c5fd', '#a7f3d0'],
+                    skyTop: '#05121f',
+                    skyMid: '#0e2842',
+                    skyLow: '#193f66',
+                    auroraA: 'rgba(56, 189, 248, 0.18)',
+                    auroraB: 'rgba(52, 211, 153, 0.15)',
+                    sceneType: 'default',
+                    iconSvg: '<circle cx="9" cy="12" r="5"></circle><circle cx="15" cy="12" r="5"></circle>',
+                    propSvg: '<circle cx="41" cy="34" r="13" fill="none" stroke="#38bdf8" stroke-width="3.6"/><circle cx="59" cy="34" r="13" fill="none" stroke="#34d399" stroke-width="3.6"/>'
+                },
+                '12-31': {
+                    label: 'Канун Нового года',
+                    decorClass: 'decor-garland',
+                    ribbonStyle: 'seal',
+                    accentColor: '#fde047',
+                    bulbs: ['#fde047', '#fb7185', '#c084fc', '#38bdf8'],
+                    skyTop: '#05091d',
+                    skyMid: '#0e1938',
+                    skyLow: '#182b54',
+                    auroraA: 'rgba(244, 63, 94, 0.16)',
+                    auroraB: 'rgba(250, 204, 21, 0.16)',
+                    sceneType: 'ny_cabin_forest',
+                    iconSvg: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"></path>',
+                    propSvg: '<defs><linearGradient id="nyEveHatGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="60%" stop-color="#e11d48"/><stop offset="100%" stop-color="#881337"/></linearGradient><linearGradient id="nyEveGoldGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#facc15"/></linearGradient></defs><path d="M16 54C19 25 38 11 63 18C75 21 82 32 84 44L20 54Z" fill="url(#nyEveHatGrad)" stroke="#fda4af" stroke-width="1.4"/><path d="M58 17.5C70 21 78 30 81.5 42" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.45"/><rect x="11" y="49" width="48" height="14" rx="7" fill="url(#nyEveGoldGrad)" stroke="#fde047" stroke-width="1.2"/><circle cx="84" cy="46" r="8.5" fill="url(#nyEveGoldGrad)" stroke="#fde047" stroke-width="1.2"/>'
+                }
+            };
+
+            const ALL_DECOR_CLASSES = [
+                'decor-garland',
+                'decor-hearts',
+                'decor-stars',
+                'decor-spring',
+                'decor-cosmos',
+                'decor-easter',
+                'decor-victory',
+                'decor-school',
+                'decor-orbit'
+            ];
+
+            function setCardDecorClass(targetClass) {
+                if (!glassSheet) return;
+                ALL_DECOR_CLASSES.forEach(function (cls) {
+                    glassSheet.classList.remove(cls);
+                });
+                if (targetClass) {
+                    glassSheet.classList.add(targetClass);
+                }
+            }
+
+            function applyRibbonStyle(styleName) {
+                if (!holidayRibbonBanner) return;
+                holidayRibbonBanner.style.borderRadius = '9999px';
+                holidayRibbonBanner.style.letterSpacing = '0.12em';
+                holidayRibbonBanner.style.padding = '6px 16px';
+
+                if (styleName === 'frame') {
+                    holidayRibbonBanner.style.borderRadius = '10px';
+                    holidayRibbonBanner.style.letterSpacing = '0.15em';
+                } else if (styleName === 'seal') {
+                    holidayRibbonBanner.style.borderRadius = '18px 8px 18px 8px';
+                } else if (styleName === 'heart') {
+                    holidayRibbonBanner.style.borderRadius = '9999px 9999px 18px 18px';
+                } else if (styleName === 'petal') {
+                    holidayRibbonBanner.style.borderRadius = '24px 6px 24px 6px';
+                } else if (styleName === 'orbit') {
+                    holidayRibbonBanner.style.borderRadius = '9999px';
+                    holidayRibbonBanner.style.padding = '6px 18px';
+                }
+            }
+
+            function getOrnamentForHoliday(holiday) {
+                if (!holiday) {
+                    return HOLIDAY_ORNAMENTS['1-1'];
+                }
+                const easter = getOrthodoxEaster(new Date().getFullYear());
+                if (holiday.month === easter.month && holiday.day === easter.day && HOLIDAY_ORNAMENTS.easter) {
+                    return HOLIDAY_ORNAMENTS.easter;
+                }
+                const key = String(holiday.month) + '-' + String(holiday.day);
+                return HOLIDAY_ORNAMENTS[key] || {
+                    label: holiday.name,
+                    decorClass: 'decor-garland',
+                    ribbonStyle: 'pill',
+                    accentColor: '#fde047',
+                    bulbs: ['#fde047', '#c084fc', '#38bdf8', '#f472b6'],
+                    skyTop: '#070b24',
+                    skyMid: '#18103c',
+                    skyLow: '#2b1248',
+                    auroraA: 'rgba(168, 85, 247, 0.18)',
+                    auroraB: 'rgba(236, 72, 153, 0.15)',
+                    iconSvg: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>'
+                };
+            }
+
+            function applyGarlandPalette(bulbs, accentColor) {
+                const palette = Array.isArray(bulbs) && bulbs.length > 0
+                    ? bulbs
+                    : ['#fde047', '#c084fc', '#38bdf8', '#f472b6'];
+                const accent = accentColor || '#fde047';
+
+                if (glassSheet) {
+                    glassSheet.style.setProperty('--card-accent', accent);
+                }
+
+                if (!cardGarlandBar) return;
+                const bulbEls = cardGarlandBar.querySelectorAll('.garland-bulb');
+                bulbEls.forEach(function (bulbEl, idx) {
+                    const color = palette[idx % palette.length];
+                    bulbEl.style.setProperty('--bulb-color', color);
+                    bulbEl.style.setProperty('--bulb-glow', color);
+                });
+            }
+
+            // Календарь праздников на заданный год
+            function getHolidaysForYear(year) {
+                const easter = getOrthodoxEaster(year);
+                return [
+                    {
+                        month: 1, day: 1,
+                        name: 'Новый год',
+                        title: 'С НОВЫМ ГОДОМ!',
+                        greetings: [
+                            'Пусть бой курантов откроет главу самых счастливых событий, в доме пахнет хвоей и мандаринами, а каждое загаданное желание непременно сбудется!',
+                            'Пусть новый год закружит в вихре добрых чудес, подарит вдохновение для смелых целей и согреет теплом самых близких людей!',
+                            'Пусть снежная сказка новогодней ночи принесёт в жизнь лёгкость, яркие путешествия, крепкое здоровье и звонкий смех!'
+                        ],
+                        accents: [
+                            'Счастья и волшебства в каждом дне нового года!',
+                            'Пусть удача станет верным спутником на все двенадцать месяцев!',
+                            'Ярких огней, тёплых встреч и больших побед!'
+                        ],
+                        badge: '1 января • Новый год'
+                    },
+                    {
+                        month: 1, day: 7,
+                        name: 'Рождество Христово',
+                        title: 'С РОЖДЕСТВОМ!',
+                        greetings: [
+                            'Пусть рождественская звезда осветит путь к гармонии, наполнит сердце тихой радостью, верой в добро и душевным покоем!',
+                            'В этот светлый праздник желаю, чтобы в доме всегда царили мир, взаимопонимание, милосердие и сердечное тепло!',
+                            'Пусть чудо Рождества укроет от любых невзгод, подарит благодать, светлые мысли и искреннюю любовь родных!'
+                        ],
+                        accents: [
+                            'Мира, света и благополучия вашему дому!',
+                            'Пусть ангел-хранитель бережёт вас и ваших близких!'
+                        ],
+                        badge: '7 января • Рождество Христово'
+                    },
+                    {
+                        month: 1, day: 14,
+                        name: 'Старый Новый год',
+                        title: 'СО СТАРЫМ НОВЫМ ГОДОМ!',
+                        greetings: [
+                            'Пусть Старый Новый год закрепит всё самое лучшее, что уже началось, и добавит в жизнь ещё больше поводов для искренней улыбки!',
+                            'Ещё один волшебный повод загадать заветное желание! Пусть оно исполнится легко, красиво и точно в срок!'
+                        ],
+                        accents: [
+                            'Уюта, достатка и праздничного настроения!'
+                        ],
+                        badge: '14 января • Старый Новый год'
+                    },
+                    {
+                        month: 1, day: 25,
+                        name: 'Татьянин день',
+                        title: 'С ДНЁМ СТУДЕНТА!',
+                        greetings: [
+                            'Пусть жажда новых знаний никогда не угасает, любые экзамены жизни сдаются на «отлично», а впереди ждут блестящие перспективы!',
+                            'Желаю смелых идей, лёгких сессий, верных друзей рядом и энергии, которой хватит на покорение любых вершин!'
+                        ],
+                        accents: [
+                            'Удачи, драйва и гениальных открытий!'
+                        ],
+                        badge: '25 января • День студента'
+                    },
+                    {
+                        month: 2, day: 14,
+                        name: 'День всех влюблённых',
+                        title: 'С ДНЁМ ВЛЮБЛЁННЫХ!',
+                        greetings: [
+                            'Пусть сердце бьётся в ритме нежности, каждый взгляд дарит тепло, а любовь вдохновляет на самые красивые поступки!',
+                            'Желаю чувств, от которых вырастают крылья, искренней заботы, романтики в мелочах и безграничного счастья вдвоём!'
+                        ],
+                        accents: [
+                            'Любите и будьте безмерно любимы каждый день!'
+                        ],
+                        badge: '14 февраля • День влюблённых'
+                    },
+                    {
+                        month: 2, day: 23,
+                        name: 'День защитника Отечества',
+                        title: 'С 23 ФЕВРАЛЯ!',
+                        greetings: [
+                            'Желаю стальной выдержки, надёжного тыла, мужества в принятии решений и уверенной победы в любом деле!',
+                            'Пусть сила духа, благородство и отвага помогают преодолевать любые преграды, а дома всегда ждут с теплом и гордостью!'
+                        ],
+                        accents: [
+                            'Крепкого здоровья, мира и покорения новых высот!'
+                        ],
+                        badge: '23 февраля • День защитника Отечества'
+                    },
+                    {
+                        month: 3, day: 8,
+                        name: 'Международный женский день',
+                        title: 'С 8 МАРТА!',
+                        greetings: [
+                            'Пусть весна расцветает в душе первыми тюльпанами, дарит море комплиментов, лёгкость, очарование и исполнение самых нежных желаний!',
+                            'Желаю сиять ярче весеннего солнца, ловить восхищённые взгляды, наслаждаться каждым мгновением и купаться в любви и заботе!'
+                        ],
+                        accents: [
+                            'Красоты, вдохновения и весеннего настроения!'
+                        ],
+                        badge: '8 марта • Международный женский день'
+                    },
+                    {
+                        month: 4, day: 12,
+                        name: 'День космонавтики',
+                        title: 'С ДНЁМ КОСМОНАВТИКИ!',
+                        greetings: [
+                            'Пусть твои мечты не знают границ и земного притяжения, а каждый новый проект стартует точно по курсу к далёким звёздам!',
+                            'Желаю космического масштаба идей, невесомости от лишних забот и ярких открытий во вселенной твоих возможностей!'
+                        ],
+                        accents: [
+                            'Поехали навстречу большим свершениям!'
+                        ],
+                        badge: '12 апреля • День космонавтики'
+                    },
+                    {
+                        month: easter.month, day: easter.day,
+                        name: 'Светлая Пасха',
+                        title: 'СО СВЕТЛОЙ ПАСХОЙ!',
+                        greetings: [
+                            'Христос Воскресе! Пусть пасхальный перезвон принесёт в дом обновление, чистую радость, светлую надежду и благодать!',
+                            'Пусть этот святой весенний день согреет душу добротой, соберёт за одним столом самых родных и подарит мир сердцу!'
+                        ],
+                        accents: [
+                            'Душевного света, любви и согласия в семье!'
+                        ],
+                        badge: 'Светлое Христово Воскресение'
+                    },
+                    {
+                        month: 5, day: 1,
+                        name: 'Праздник Весны и Труда',
+                        title: 'С 1 МАЯ!',
+                        greetings: [
+                            'Пусть майское солнце зарядит бодростью, любое дело спорится в руках и приносит заслуженную радость и достойные плоды!',
+                            'Желаю цветущего настроения, вдохновения для новых начинаний и тёплых весенних дней в кругу друзей!'
+                        ],
+                        accents: [
+                            'Мира, труда и солнечного мая!'
+                        ],
+                        badge: '1 мая • Праздник Весны и Труда'
+                    },
+                    {
+                        month: 5, day: 9,
+                        name: 'День Победы',
+                        title: 'С ДНЁМ ПОБЕДЫ!',
+                        greetings: [
+                            'С великим праздником Победы! Пусть над головой всегда будет чистое мирное небо, а в сердцах живёт благодарность за подвиг поколений!',
+                            'Желаю мира, добра, душевного согласия и благополучия каждой семье. Пусть память о великой Победе объединяет и вдохновляет!'
+                        ],
+                        accents: [
+                            'Мирного неба, здоровья и долгих лет жизни!'
+                        ],
+                        badge: '9 мая • День Победы'
+                    },
+                    {
+                        month: 6, day: 1,
+                        name: 'День защиты детей',
+                        title: 'С ДНЁМ ЗАЩИТЫ ДЕТЕЙ!',
+                        greetings: [
+                            'Пусть детство каждого ребёнка будет наполнено беззаботным смехом, яркими красками лета, сказками и родительской любовью!',
+                            'Желаю сохранить в душе ту самую детскую искренность, умение удивляться чудесам и радоваться каждому солнечному дню!'
+                        ],
+                        accents: [
+                            'Счастливого детства и яркого лета!'
+                        ],
+                        badge: '1 июня • День защиты детей'
+                    },
+                    {
+                        month: 6, day: 12,
+                        name: 'День России',
+                        title: 'С ДНЁМ РОССИИ!',
+                        greetings: [
+                            'Пусть необъятные просторы родной страны вдохновляют на добрые дела, а в каждом доме царят согласие, процветание и гордость за свою историю!',
+                            'Желаю мира, созидания, уверенности в завтрашнем дне и больших успехов на благо родного края и близких людей!'
+                        ],
+                        accents: [
+                            'Процветания, единства и благополучия!'
+                        ],
+                        badge: '12 июня • День России'
+                    },
+                    {
+                        month: 7, day: 8,
+                        name: 'День семьи, любви и верности',
+                        title: 'С ДНЁМ СЕМЬИ И ЛЮБВИ!',
+                        greetings: [
+                            'Пусть ромашковое тепло этого праздника хранит домашний очаг, укрепляет доверие и делает связь между родными сердцами нерушимой!',
+                            'Берегите друг друга в суете дней! Пусть семья всегда остаётся самой надёжной гаванью, где царят нежность, верность и поддержка!'
+                        ],
+                        accents: [
+                            'Совет да любовь на долгие годы!'
+                        ],
+                        badge: '8 июля • День семьи, любви и верности'
+                    },
+                    {
+                        month: 9, day: 1,
+                        name: 'День знаний',
+                        title: 'С ДНЁМ ЗНАНИЙ!',
+                        greetings: [
+                            'Пусть первый осенний звонок откроет дорогу к удивительным открытиям, мудрым наставникам и блестящим достижениям!',
+                            'Желаю неутомимого любопытства, ясного ума, лёгкого усвоения новых горизонтов и гордости за каждый пройденный шаг!'
+                        ],
+                        accents: [
+                            'Успешного учебного года и ярких побед!'
+                        ],
+                        badge: '1 сентября • День знаний'
+                    },
+                    {
+                        month: 10, day: 5,
+                        name: 'День учителя',
+                        title: 'С ДНЁМ УЧИТЕЛЯ!',
+                        greetings: [
+                            'Благодарим за терпение, мудрость и щедрость души, с которой вы зажигаете искру знаний и помогаете поверить в собственные силы!',
+                            'Пусть каждый урок приносит вдохновение, ученики радуют успехами, а в жизни всегда хватает времени на отдых и радость!'
+                        ],
+                        accents: [
+                            'Низкий поклон, здоровья и благодарных учеников!'
+                        ],
+                        badge: '5 октября • День учителя'
+                    },
+                    {
+                        month: 11, day: 4,
+                        name: 'День народного единства',
+                        title: 'С ДНЁМ НАРОДНОГО ЕДИНСТВА!',
+                        greetings: [
+                            'Пусть взаимное уважение, сплочённость и добросердечие помогают преодолевать любые вызовы и строить светлое будущее вместе!',
+                            'Желаю мира в каждом доме, согласия между людьми и гордости за общую историю, в которой наша главная сила — в единстве!'
+                        ],
+                        accents: [
+                            'Добра, мира и сплочённости!'
+                        ],
+                        badge: '4 ноября • День народного единства'
+                    },
+                    {
+                        month: 12, day: 31,
+                        name: 'Канун Нового года',
+                        title: 'С НАСТУПАЮЩИМ НОВЫМ ГОДОМ!',
+                        greetings: [
+                            'Пусть последние часы уходящего года унесут с собой все тревоги, а наступающий год уже стоит на пороге с полным мешком чудес и радости!',
+                            'Загадывайте самое смелое желание под звон бокалов! Пусть наступающий год станет самым ярким, щедрым и счастливым в вашей жизни!'
+                        ],
+                        accents: [
+                            'Волшебной новогодней ночи и сказочного настроения!'
+                        ],
+                        badge: '31 декабря • Канун Нового года'
+                    }
+                ];
+            }
+
+            // Определение текущего состояния по дате
+            function evaluateRealTimeHoliday(now) {
+                const year = now.getFullYear();
+                const currentYearHolidays = getHolidaysForYear(year);
+                const month = now.getMonth() + 1;
+                const day = now.getDate();
+
+                const todayHoliday = currentYearHolidays.find(function (h) {
+                    return h.month === month && h.day === day;
+                });
+                isActualHolidayToday = Boolean(todayHoliday);
+
+                if (todayHoliday) {
+                    return { isHoliday: true, holiday: todayHoliday };
+                }
+
+                const nextYearHolidays = getHolidaysForYear(year + 1);
+                const candidates = currentYearHolidays.map(function (h) {
+                    return Object.assign({}, h, { targetDate: new Date(year, h.month - 1, h.day, 0, 0, 0, 0) });
+                }).concat(nextYearHolidays.map(function (h) {
+                    return Object.assign({}, h, { targetDate: new Date(year + 1, h.month - 1, h.day, 0, 0, 0, 0) });
+                })).filter(function (h) {
+                    return h.targetDate.getTime() > now.getTime();
+                });
+
+                candidates.sort(function (a, b) {
+                    return a.targetDate.getTime() - b.targetDate.getTime();
+                });
+
+                return { isHoliday: false, nextHoliday: candidates[0] || null };
+            }
+
+            // Плавное обновление заголовка, описания и подписи карточки
+            function setGreetingTextSmooth(titleText, bodyText, badgeText) {
+                if (!headlineEl || !bodyEl || !signatureEl) return;
+                headlineEl.style.opacity = '0';
+                headlineEl.style.transform = 'translateY(8px)';
+                bodyEl.style.opacity = '0';
+                bodyEl.style.transform = 'translateY(8px)';
+                signatureEl.style.opacity = '0';
+                signatureEl.style.transform = 'translateY(6px)';
+
+                setTimeout(function () {
+                    headlineEl.textContent = titleText;
+                    bodyEl.textContent = bodyText;
+                    signatureEl.textContent = badgeText;
+
+                    headlineEl.style.opacity = '1';
+                    headlineEl.style.transform = 'translateY(0)';
+                    bodyEl.style.opacity = '1';
+                    bodyEl.style.transform = 'translateY(0)';
+                    signatureEl.style.opacity = '1';
+                    signatureEl.style.transform = 'translateY(0)';
+                }, 140);
+            }
+
+            // Проверка доступности просмотра видео
+            function canWatchHolidayVideoNow() {
+                return Boolean(isActualHolidayToday);
+            }
+
+            // Применение декора и цветовой темы праздника или режима ожидания
+            function applyHolidayOrnament(holiday, isCountdown) {
+                if (isCountdown || !holiday) {
+                    activeSkyTheme = {
+                        skyTop: '#020512',
+                        skyMid: '#08122b',
+                        skyLow: '#11224a',
+                        auroraA: 'rgba(56, 189, 248, 0.14)',
+                        auroraB: 'rgba(129, 140, 248, 0.14)',
+                        sceneType: 'default'
+                    };
+                    setCardDecorClass('decor-orbit');
+                    applyRibbonStyle('pill');
+                    applyGarlandPalette(['#7dd3fc', '#a5b4fc', '#bae6fd', '#818cf8'], 'rgba(125, 211, 252, 0.65)');
+                    if (cardTopProp) {
+                        cardTopProp.innerHTML = '';
+                        cardTopProp.classList.add('is-hidden');
+                    }
+                    if (holidayRibbonBanner) {
+                        holidayRibbonBanner.classList.add('is-countdown');
+                        holidayRibbonBanner.style.color = '#bae6fd';
+                        holidayRibbonBanner.style.borderColor = 'rgba(125, 211, 252, 0.35)';
+                    }
+                    if (holidayRibbonIcon) {
+                        holidayRibbonIcon.innerHTML = '<circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline>';
+                    }
+                    if (holidayRibbonLabel) {
+                        holidayRibbonLabel.textContent = 'Ожидание праздника';
+                    }
+                    return;
+                }
+
+                const ornament = getOrnamentForHoliday(holiday);
+                activeSkyTheme = {
+                    skyTop: ornament.skyTop,
+                    skyMid: ornament.skyMid,
+                    skyLow: ornament.skyLow,
+                    auroraA: ornament.auroraA,
+                    auroraB: ornament.auroraB,
+                    sceneType: ornament.sceneType || 'default'
+                };
+                setCardDecorClass(ornament.decorClass || 'decor-garland');
+                applyRibbonStyle(ornament.ribbonStyle || 'pill');
+                applyGarlandPalette(ornament.bulbs, ornament.accentColor);
+
+                if (cardTopProp) {
+                    if (ornament.propSvg) {
+                        cardTopProp.innerHTML = ornament.propSvg;
+                        cardTopProp.classList.remove('is-hidden');
+                    } else {
+                        cardTopProp.innerHTML = '';
+                        cardTopProp.classList.add('is-hidden');
+                    }
+                }
+
+                if (holidayRibbonBanner) {
+                    holidayRibbonBanner.classList.remove('is-countdown');
+                    holidayRibbonBanner.style.color = ornament.accentColor || '#fde047';
+                    holidayRibbonBanner.style.borderColor = 'rgba(255, 255, 255, 0.34)';
+                }
+                if (holidayRibbonIcon && ornament.iconSvg) {
+                    holidayRibbonIcon.innerHTML = ornament.iconSvg;
+                }
+                if (holidayRibbonLabel) {
+                    holidayRibbonLabel.textContent = ornament.label || holiday.name;
+                }
+            }
+
+            // Обновление интерфейса и обратного отсчёта в реальном времени
+            function updateRealTimeState(forceNewText) {
+                const now = new Date();
+                const state = evaluateRealTimeHoliday(now);
+
+                if (state.isHoliday) {
+                    const h = state.holiday;
+                    activeHolidayObj = h;
+                    applyHolidayOrnament(h, false);
+                    if (glassSheet) {
+                        glassSheet.classList.add('is-holiday-theme');
+                        glassSheet.classList.remove('is-countdown-theme');
+                    }
+                    const modeKey = 'holiday-' + h.month + '-' + h.day;
+                    if (lastModeKey !== modeKey || forceNewText) {
+                        lastModeKey = modeKey;
+                        setGreetingTextSmooth(h.title, pickUniqueGreeting(h), h.badge);
+                        countdownGrid.classList.remove('is-active');
+                        if (watchHolidayBtn) {
+                            watchHolidayBtn.classList.toggle('is-visible', canWatchHolidayVideoNow());
+                        }
+                    } else if (watchHolidayBtn) {
+                        watchHolidayBtn.classList.toggle('is-visible', canWatchHolidayVideoNow());
+                    }
+                    return;
+                }
+
+                activeHolidayObj = null;
+                applyHolidayOrnament(null, true);
+                if (glassSheet) {
+                    glassSheet.classList.remove('is-holiday-theme');
+                    glassSheet.classList.add('is-countdown-theme');
+                }
+                if (watchHolidayBtn) {
+                    watchHolidayBtn.classList.remove('is-visible');
+                }
+
+                const nextH = state.nextHoliday;
+                if (!nextH || !nextH.targetDate) {
+                    setGreetingTextSmooth(
+                        'СКОРО ПРАЗДНИК!',
+                        'Следующее торжество уже на подходе.',
+                        'В реальном времени'
+                    );
+                    countdownGrid.classList.remove('is-active');
+                    return;
+                }
+
+                const diffMs = Math.max(0, nextH.targetDate.getTime() - now.getTime());
+                const totalSec = Math.floor(diffMs / 1000);
+                const days = Math.floor(totalSec / 86400);
+                const hours = Math.floor((totalSec % 86400) / 3600);
+                const mins = Math.floor((totalSec % 3600) / 60);
+                const secs = totalSec % 60;
+
+                if (cdDaysEl) cdDaysEl.textContent = String(days).padStart(2, '0');
+                if (cdHoursEl) cdHoursEl.textContent = String(hours).padStart(2, '0');
+                if (cdMinsEl) cdMinsEl.textContent = String(mins).padStart(2, '0');
+                if (cdSecsEl) cdSecsEl.textContent = String(secs).padStart(2, '0');
+
+                if (cdDaysLbl) cdDaysLbl.textContent = pluralize(days, ['день', 'дня', 'дней']);
+                if (cdHoursLbl) cdHoursLbl.textContent = pluralize(hours, ['час', 'часа', 'часов']);
+                if (cdMinsLbl) cdMinsLbl.textContent = pluralize(mins, ['минута', 'минуты', 'минут']);
+                if (cdSecsLbl) cdSecsLbl.textContent = pluralize(secs, ['секунда', 'секунды', 'секунд']);
+
+                countdownGrid.classList.add('is-active');
+
+                const waitKey = 'wait-' + nextH.month + '-' + nextH.day;
+                if (lastModeKey !== waitKey || forceNewText) {
+                    lastModeKey = waitKey;
+                    setGreetingTextSmooth(
+                        nextH.name.toUpperCase(),
+                        'До праздника «' + nextH.name + '» осталось совсем немного. Наслаждайтесь звёздным небом и обратным отсчётом!',
+                        nextH.badge
+                    );
+                }
+            }
+
+            // Адаптация размеров холста под плотность пикселей экрана и размер окна
+            let targetTiltX = 0;
+            let targetTiltY = 0;
+            let currentTiltX = 0;
+            let currentTiltY = 0;
+
+            // Слои Млечного Пути, звёзд и атмосферных эффектов
+            const milkyWayClusters = [
+                { t: 0.08, offset: -0.02, radius: 0.28, color: 'rgba(148, 163, 224, 0.14)' },
+                { t: 0.22, offset: 0.03, radius: 0.34, color: 'rgba(186, 175, 245, 0.16)' },
+                { t: 0.38, offset: -0.01, radius: 0.38, color: 'rgba(224, 210, 255, 0.18)' },
+                { t: 0.52, offset: 0.02, radius: 0.42, color: 'rgba(253, 230, 198, 0.15)' },
+                { t: 0.68, offset: -0.02, radius: 0.36, color: 'rgba(165, 200, 250, 0.15)' },
+                { t: 0.84, offset: 0.01, radius: 0.30, color: 'rgba(139, 158, 220, 0.12)' }
+            ];
+
+            const dustRifts = [
+                { t: 0.28, offset: 0.01, radius: 0.16 },
+                { t: 0.47, offset: -0.015, radius: 0.20 },
+                { t: 0.63, offset: 0.01, radius: 0.17 }
+            ];
+
+            const starSpectra = [
+                '202, 224, 255',
+                '248, 250, 255',
+                '255, 244, 214',
+                '255, 214, 170',
+                '180, 210, 255'
+            ];
+
+            const starField = [];
+            for (let i = 0; i < 240; i++) {
+                const inBand = i < 110;
+                const bandT = Math.random();
+                const spread = (Math.random() - 0.5) * (Math.random() - 0.5) * 0.55;
+                const x = inBand ? Math.min(1, Math.max(0, bandT + spread * 0.7)) : Math.random();
+                const y = inBand ? Math.min(1, Math.max(0, (1 - bandT * 0.78) * 0.88 + spread)) : Math.random();
+
+                const depth = 0.2 + Math.pow(Math.random(), 1.6) * 0.8;
+                const isBrightStar = i % 26 === 0 && depth > 0.75;
+                starField.push({
+                    x: x,
+                    y: y,
+                    depth: depth,
+                    vx: (0.0007 + Math.random() * 0.0014) * depth,
+                    vy: -(0.0005 + Math.random() * 0.001) * depth,
+                    size: isBrightStar ? (2.1 + Math.random() * 1.1) : (0.5 + depth * 1.45),
+                    isBright: isBrightStar,
+                    pulseSpeed: 1.2 + Math.random() * 3.4,
+                    phase: Math.random() * Math.PI * 2,
+                    palette: starSpectra[i % starSpectra.length]
+                });
+            }
+
+            const shootingStars = [];
+            let nextCometTime = 1.8;
+            const burstSparks = [];
+
+            const festiveLanterns = [];
+            for (let lIdx = 0; lIdx < 28; lIdx++) {
+                festiveLanterns.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    radius: 1.8 + Math.random() * 3.2,
+                    speedY: 0.012 + Math.random() * 0.02,
+                    swayAmp: 0.01 + Math.random() * 0.022,
+                    swayFreq: 0.7 + Math.random() * 1.3,
+                    phase: Math.random() * Math.PI * 2,
+                    alpha: 0.25 + Math.random() * 0.55
+                });
+            }
+
+            const snowParticles = [];
+            for (let sIdx = 0; sIdx < 95; sIdx++) {
+                snowParticles.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    radius: 1.1 + Math.random() * 2.6,
+                    speedY: 0.045 + Math.random() * 0.065,
+                    driftX: (Math.random() - 0.5) * 0.03,
+                    swayFreq: 0.9 + Math.random() * 1.6,
+                    phase: Math.random() * Math.PI * 2,
+                    alpha: 0.35 + Math.random() * 0.55
+                });
+            }
+
+            const ambientPetals = [];
+            for (let pIdx = 0; pIdx < 42; pIdx++) {
+                ambientPetals.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    rx: 3.2 + Math.random() * 3.6,
+                    ry: 1.8 + Math.random() * 2.2,
+                    speedY: 0.025 + Math.random() * 0.035,
+                    swayAmp: 0.02 + Math.random() * 0.035,
+                    swayFreq: 1.0 + Math.random() * 1.4,
+                    phase: Math.random() * Math.PI * 2,
+                    rot: Math.random() * Math.PI * 2,
+                    color: pIdx % 2 === 0 ? 'rgba(249, 168, 212, 0.72)' : 'rgba(253, 230, 138, 0.68)'
+                });
+            }
+
+            function resizeCanvas() {
+                if (!canvas || !ctx) return;
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 375);
+                const h = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 667);
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                canvas.style.width = w + 'px';
+                canvas.style.height = h + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                renderScene(isPlaying && startTime ? (performance.now() - startTime) / 1000 : 0);
+            }
+
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            window.addEventListener('orientationchange', function () {
+                setTimeout(resizeCanvas, 120);
+            });
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', resizeCanvas);
+            }
+
+            function spawnShootingStar(w, h) {
+                const startX = w * (0.15 + Math.random() * 0.75);
+                const startY = h * (0.04 + Math.random() * 0.24);
+                const angle = Math.PI * (0.74 + Math.random() * 0.11);
+                const speed = 11 + Math.random() * 7;
+                shootingStars.push({
+                    x: startX,
+                    y: startY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    length: 130 + Math.random() * 110,
+                    life: 1.0,
+                    decay: 0.018 + Math.random() * 0.01
+                });
+            }
+
+            function spawnHolidayBurst(x, y) {
+                const colors = ['253, 224, 71', '216, 180, 254', '244, 114, 182', '125, 211, 252', '255, 255, 255'];
+                for (let i = 0; i < 36; i++) {
+                    const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.25;
+                    const speed = 1.6 + Math.random() * 4.5;
+                    burstSparks.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        size: 1.5 + Math.random() * 2.6,
+                        life: 1.0,
+                        decay: 0.015 + Math.random() * 0.015,
+                        color: colors[i % colors.length]
+                    });
+                }
+            }
+
+            // Отрисовка заснеженной сосны для зимних сцен
+            function drawPineTree(baseX, baseY, height, width, swayOffset) {
+                if (!ctx) return;
+                ctx.save();
+                ctx.fillStyle = '#1b1412';
+                ctx.fillRect(baseX - width * 0.09, baseY - height * 0.14, width * 0.18, height * 0.16);
+
+                const tiers = 4;
+                for (let t = 0; t < tiers; t++) {
+                    const fracTop = t / tiers;
+                    const fracBot = (t + 1) / tiers;
+                    const tierTopY = baseY - height * (0.94 - fracTop * 0.76);
+                    const tierBotY = baseY - height * (0.94 - fracBot * 0.76);
+                    const halfW = width * (0.16 + fracBot * 0.38);
+                    const tipShift = swayOffset * (1 - fracTop * 0.6);
+
+                    ctx.beginPath();
+                    ctx.moveTo(baseX + tipShift, tierTopY);
+                    ctx.lineTo(baseX + halfW, tierBotY);
+                    ctx.lineTo(baseX - halfW, tierBotY);
+                    ctx.closePath();
+                    ctx.fillStyle = t % 2 === 0 ? '#0b2922' : '#08211b';
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.moveTo(baseX + tipShift, tierTopY);
+                    ctx.lineTo(baseX + halfW * 0.78, tierTopY + (tierBotY - tierTopY) * 0.56);
+                    ctx.quadraticCurveTo(baseX + halfW * 0.35, tierTopY + (tierBotY - tierTopY) * 0.42, baseX, tierTopY + (tierBotY - tierTopY) * 0.58);
+                    ctx.quadraticCurveTo(baseX - halfW * 0.35, tierTopY + (tierBotY - tierTopY) * 0.42, baseX - halfW * 0.78, tierTopY + (tierBotY - tierTopY) * 0.56);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(226, 240, 255, 0.78)';
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // Отрисовка новогоднего домика в заснеженном лесу с луной и дымом
+            function drawNewYearCabinScene(w, h, elapsed, parallaxX, parallaxY) {
+                if (!ctx) return;
+                ctx.save();
+
+                const moonX = w * 0.18 + parallaxX * 0.15;
+                const moonY = h * 0.18 + parallaxY * 0.15;
+                const moonR = Math.min(w, h) * 0.055;
+                const moonGlow = ctx.createRadialGradient(moonX, moonY, moonR * 0.2, moonX, moonY, moonR * 4.2);
+                moonGlow.addColorStop(0, 'rgba(254, 249, 195, 0.42)');
+                moonGlow.addColorStop(0.45, 'rgba(186, 230, 253, 0.14)');
+                moonGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = moonGlow;
+                ctx.beginPath();
+                ctx.arc(moonX, moonY, moonR * 4.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fef9c3';
+                ctx.beginPath();
+                ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(202, 188, 128, 0.35)';
+                ctx.beginPath();
+                ctx.arc(moonX - moonR * 0.28, moonY - moonR * 0.18, moonR * 0.18, 0, Math.PI * 2);
+                ctx.arc(moonX + moonR * 0.22, moonY + moonR * 0.2, moonR * 0.14, 0, Math.PI * 2);
+                ctx.fill();
+
+                const groundY = h * 0.84 + parallaxY * 0.2;
+                ctx.beginPath();
+                ctx.moveTo(0, h);
+                ctx.lineTo(0, groundY);
+                ctx.quadraticCurveTo(w * 0.32, groundY - h * 0.045, w * 0.65, groundY - h * 0.015);
+                ctx.quadraticCurveTo(w * 0.86, groundY + h * 0.01, w, groundY - h * 0.025);
+                ctx.lineTo(w, h);
+                ctx.closePath();
+                const snowGrad = ctx.createLinearGradient(0, groundY - 40, 0, h);
+                snowGrad.addColorStop(0, '#dbeafe');
+                snowGrad.addColorStop(0.35, '#93c5fd');
+                snowGrad.addColorStop(1, '#1e3a5f');
+                ctx.fillStyle = snowGrad;
+                ctx.fill();
+
+                const treeCount = Math.max(5, Math.floor(w / 150));
+                for (let t = 0; t < treeCount; t++) {
+                    const tx = (w / (treeCount - 1 || 1)) * t + parallaxX * 0.28;
+                    const th = Math.min(h * 0.22, 125) * (0.8 + (t % 3) * 0.15);
+                    const tw = th * 0.56;
+                    const sway = Math.sin(elapsed * 1.1 + t) * 2.5;
+                    drawPineTree(tx, groundY - 4, th, tw, sway);
+                }
+
+                const cabinW = Math.min(132, Math.max(92, w * 0.16));
+                const cabinH = cabinW * 0.62;
+                const cabinX = w * 0.5 - cabinW * 0.5 + parallaxX * 0.32;
+                const cabinY = groundY - cabinH * 0.45;
+
+                const chimneyX = cabinX + cabinW * 0.72;
+                const chimneyY = cabinY - cabinH * 0.58;
+                ctx.fillStyle = '#5c3a28';
+                ctx.fillRect(chimneyX, chimneyY, cabinW * 0.12, cabinH * 0.35);
+
+                for (let d = 0; d < 6; d++) {
+                    const puffProg = ((elapsed * 0.24 + d * 0.17) % 1);
+                    const px = chimneyX + cabinW * 0.06 + Math.sin(elapsed * 1.6 + d * 1.1) * (10 + puffProg * 18) + puffProg * 14;
+                    const py = chimneyY - puffProg * (cabinH * 0.95);
+                    const pr = 4 + puffProg * 11;
+                    const pAlpha = (1 - puffProg) * 0.32;
+                    ctx.fillStyle = 'rgba(226, 232, 240, ' + pAlpha.toFixed(3) + ')';
+                    ctx.beginPath();
+                    ctx.arc(px, py, pr, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = '#4a2c1d';
+                ctx.fillRect(cabinX, cabinY, cabinW, cabinH);
+
+                ctx.beginPath();
+                ctx.moveTo(cabinX - cabinW * 0.12, cabinY + 2);
+                ctx.lineTo(cabinX + cabinW * 0.5, cabinY - cabinH * 0.56);
+                ctx.lineTo(cabinX + cabinW * 1.12, cabinY + 2);
+                ctx.closePath();
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fill();
+
+                const winW = cabinW * 0.24;
+                const winH = cabinH * 0.34;
+                const winX = cabinX + cabinW * 0.2;
+                const winY = cabinY + cabinH * 0.28;
+                const winGlow = ctx.createRadialGradient(winX + winW * 0.5, winY + winH * 0.5, 2, winX + winW * 0.5, winY + winH * 0.5, winW * 1.9);
+                winGlow.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+                winGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                ctx.fillStyle = winGlow;
+                ctx.beginPath();
+                ctx.arc(winX + winW * 0.5, winY + winH * 0.5, winW * 1.9, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fde047';
+                ctx.fillRect(winX, winY, winW, winH);
+                ctx.strokeStyle = '#3b2114';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(winX, winY, winW, winH);
+                ctx.beginPath();
+                ctx.moveTo(winX + winW * 0.5, winY);
+                ctx.lineTo(winX + winW * 0.5, winY + winH);
+                ctx.moveTo(winX, winY + winH * 0.5);
+                ctx.lineTo(winX + winW, winY + winH * 0.5);
+                ctx.stroke();
+
+                const doorW = cabinW * 0.18;
+                const doorH = cabinH * 0.52;
+                const doorX = cabinX + cabinW * 0.62;
+                const doorY = cabinY + cabinH - doorH;
+                ctx.fillStyle = '#2d1810';
+                ctx.fillRect(doorX, doorY, doorW, doorH);
+
+                for (let s = 0; s < snowParticles.length; s++) {
+                    const sn = snowParticles[s];
+                    const syNorm = (((sn.y + elapsed * sn.speedY) % 1) + 1) % 1;
+                    const sxNorm = (((sn.x + elapsed * sn.driftX + Math.sin(elapsed * sn.swayFreq + sn.phase) * 0.025) % 1) + 1) % 1;
+                    const sx = sxNorm * w;
+                    const sy = syNorm * h;
+                    ctx.fillStyle = 'rgba(255, 255, 255, ' + sn.alpha.toFixed(3) + ')';
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, sn.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+
+            // Отрисовка тематических декораций фона по активному празднику
+            function drawHolidaySceneBackdrop(w, h, elapsed, parallaxX, parallaxY) {
+                if (!ctx) return;
+                const sceneType = activeSkyTheme.sceneType || 'default';
+
+                if (sceneType === 'ny_cabin_forest') {
+                    drawNewYearCabinScene(w, h, elapsed, parallaxX, parallaxY);
+                    return;
+                }
+
+                if (sceneType === 'winter_night') {
+                    for (let s = 0; s < snowParticles.length; s++) {
+                        const sn = snowParticles[s];
+                        const syNorm = (((sn.y + elapsed * sn.speedY) % 1) + 1) % 1;
+                        const sxNorm = (((sn.x + elapsed * sn.driftX + Math.sin(elapsed * sn.swayFreq + sn.phase) * 0.02) % 1) + 1) % 1;
+                        ctx.fillStyle = 'rgba(224, 242, 254, ' + (sn.alpha * 0.85).toFixed(3) + ')';
+                        ctx.beginPath();
+                        ctx.arc(sxNorm * w, syNorm * h, sn.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    return;
+                }
+
+                if (sceneType === 'spring_blossom' || sceneType === 'romance_sky') {
+                    for (let p = 0; p < ambientPetals.length; p++) {
+                        const pt = ambientPetals[p];
+                        const pyNorm = (((pt.y + elapsed * pt.speedY) % 1) + 1) % 1;
+                        const pxNorm = (((pt.x + Math.sin(elapsed * pt.swayFreq + pt.phase) * pt.swayAmp) % 1) + 1) % 1;
+                        ctx.save();
+                        ctx.translate(pxNorm * w, pyNorm * h);
+                        ctx.rotate(pt.rot + elapsed * 0.9);
+                        ctx.fillStyle = pt.color;
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, pt.rx, pt.ry, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                    return;
+                }
+
+                if (sceneType === 'victory_fireworks' || sceneType === 'deep_cosmos') {
+                    const pulseCount = 4;
+                    for (let f = 0; f < pulseCount; f++) {
+                        const cycle = ((elapsed * 0.35 + f * 0.27) % 1);
+                        const fx = w * (0.2 + f * 0.2) + parallaxX * 0.2;
+                        const fy = h * (0.22 + (f % 2) * 0.14) + parallaxY * 0.2;
+                        const maxR = Math.min(w, h) * 0.11;
+                        const r = cycle * maxR;
+                        const alpha = (1 - cycle) * 0.36;
+                        ctx.strokeStyle = f % 2 === 0 ? 'rgba(251, 191, 36, ' + alpha.toFixed(3) + ')' : 'rgba(125, 211, 252, ' + alpha.toFixed(3) + ')';
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.arc(fx, fy, r, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Параметры наклона карточки и светового блика
+            function updateGlassSpecularSpot(clientX, clientY) {
+                if (!glassSheet || !glassLiquidLayer) return;
+                const rect = glassSheet.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const rx = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+                const ry = Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100));
+                glassLiquidLayer.style.setProperty('--spot-x', rx.toFixed(1) + '%');
+                glassLiquidLayer.style.setProperty('--spot-y', ry.toFixed(1) + '%');
+            }
+
+            function showGreetingCard() {
+                if (greetingShown || !greetingCard) return;
+                greetingShown = true;
+                greetingCard.classList.add('is-visible');
+            }
+
+            // Главный кадр отрисовки сцены во весь экран
+            function renderScene(elapsed) {
+                if (!ctx || !canvas) return;
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                const parallaxX = currentTiltX * 4.5;
+                const parallaxY = currentTiltY * 3.5;
+
+                ctx.globalAlpha = 1;
+                ctx.globalCompositeOperation = 'source-over';
+
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+                skyGrad.addColorStop(0, activeSkyTheme.skyTop || '#020512');
+                skyGrad.addColorStop(0.55, activeSkyTheme.skyMid || '#08122b');
+                skyGrad.addColorStop(1, activeSkyTheme.skyLow || '#11224a');
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                const auroraGradA = ctx.createRadialGradient(
+                    w * 0.25 + parallaxX * 0.4,
+                    h * 0.22 + parallaxY * 0.4,
+                    10,
+                    w * 0.25,
+                    h * 0.22,
+                    Math.max(w, h) * 0.65
+                );
+                auroraGradA.addColorStop(0, activeSkyTheme.auroraA || 'rgba(56, 189, 248, 0.14)');
+                auroraGradA.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = auroraGradA;
+                ctx.fillRect(0, 0, w, h);
+
+                const auroraGradB = ctx.createRadialGradient(
+                    w * 0.78 - parallaxX * 0.4,
+                    h * 0.35 - parallaxY * 0.4,
+                    10,
+                    w * 0.78,
+                    h * 0.35,
+                    Math.max(w, h) * 0.6
+                );
+                auroraGradB.addColorStop(0, activeSkyTheme.auroraB || 'rgba(129, 140, 248, 0.14)');
+                auroraGradB.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = auroraGradB;
+                ctx.fillRect(0, 0, w, h);
+
+                milkyWayClusters.forEach(function (cl) {
+                    const cx = w * cl.t + parallaxX * 0.25;
+                    const cy = h * (0.15 + cl.t * 0.68 + cl.offset) + parallaxY * 0.25;
+                    const r = Math.min(w, h) * cl.radius;
+                    const g = ctx.createRadialGradient(cx, cy, r * 0.05, cx, cy, r);
+                    g.addColorStop(0, cl.color);
+                    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                dustRifts.forEach(function (dr) {
+                    const dx = w * dr.t + parallaxX * 0.2;
+                    const dy = h * (0.16 + dr.t * 0.66 + dr.offset) + parallaxY * 0.2;
+                    const r = Math.min(w, h) * dr.radius;
+                    const g = ctx.createRadialGradient(dx, dy, r * 0.1, dx, dy, r);
+                    g.addColorStop(0, 'rgba(2, 5, 18, 0.32)');
+                    g.addColorStop(1, 'rgba(2, 5, 18, 0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(dx, dy, r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                for (let i = 0; i < starField.length; i++) {
+                    const st = starField[i];
+                    const sxNorm = (((st.x + elapsed * st.vx) % 1) + 1) % 1;
+                    const syNorm = (((st.y + elapsed * st.vy) % 1) + 1) % 1;
+                    const sx = sxNorm * w + parallaxX * st.depth;
+                    const sy = syNorm * h + parallaxY * st.depth;
+                    const twinkle = 0.55 + 0.45 * Math.sin(elapsed * st.pulseSpeed + st.phase);
+
+                    ctx.fillStyle = 'rgba(' + st.palette + ', ' + (twinkle * (0.35 + st.depth * 0.65)).toFixed(3) + ')';
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, st.size, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (st.isBright) {
+                        ctx.strokeStyle = 'rgba(' + st.palette + ', ' + (twinkle * 0.45).toFixed(3) + ')';
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(sx - st.size * 2.8, sy);
+                        ctx.lineTo(sx + st.size * 2.8, sy);
+                        ctx.moveTo(sx, sy - st.size * 2.8);
+                        ctx.lineTo(sx, sy + st.size * 2.8);
+                        ctx.stroke();
+                    }
+                }
+
+                if (elapsed >= nextCometTime) {
+                    spawnShootingStar(w, h);
+                    nextCometTime = elapsed + 3.2 + Math.random() * 4.5;
+                }
+
+                for (let c = shootingStars.length - 1; c >= 0; c--) {
+                    const star = shootingStars[c];
+                    star.x += star.vx;
+                    star.y += star.vy;
+                    star.life -= star.decay;
+                    if (star.life <= 0) {
+                        shootingStars.splice(c, 1);
+                        continue;
+                    }
+                    const mag = Math.hypot(star.vx, star.vy) || 1;
+                    const tailX = star.x - (star.vx / mag) * star.length;
+                    const tailY = star.y - (star.vy / mag) * star.length;
+                    const grad = ctx.createLinearGradient(star.x, star.y, tailX, tailY);
+                    grad.addColorStop(0, 'rgba(255, 255, 255, ' + star.life.toFixed(3) + ')');
+                    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(star.x, star.y);
+                    ctx.lineTo(tailX, tailY);
+                    ctx.stroke();
+                }
+
+                festiveLanterns.forEach(function (ln, idx) {
+                    const lyNorm = (((ln.y - elapsed * ln.speedY) % 1) + 1) % 1;
+                    const lxNorm = (((ln.x + Math.sin(elapsed * ln.swayFreq + ln.phase) * ln.swayAmp) % 1) + 1) % 1;
+                    const lx = lxNorm * w + parallaxX * 0.35;
+                    const ly = lyNorm * h + parallaxY * 0.35;
+                    const pulse = 0.65 + 0.35 * Math.sin(elapsed * 2.1 + idx);
+                    const glowR = ln.radius * 4.5;
+                    const g = ctx.createRadialGradient(lx, ly, 0.5, lx, ly, glowR);
+                    g.addColorStop(0, 'rgba(254, 240, 138, ' + (ln.alpha * pulse).toFixed(3) + ')');
+                    g.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(lx, ly, glowR, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                drawHolidaySceneBackdrop(w, h, elapsed, parallaxX, parallaxY);
+
+                for (let b = burstSparks.length - 1; b >= 0; b--) {
+                    const sp = burstSparks[b];
+                    sp.x += sp.vx;
+                    sp.y += sp.vy;
+                    sp.vy += 0.06;
+                    sp.life -= sp.decay;
+                    if (sp.life <= 0) {
+                        burstSparks.splice(b, 1);
+                        continue;
+                    }
+                    ctx.fillStyle = 'rgba(' + sp.color + ', ' + sp.life.toFixed(3) + ')';
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Интерактивность указателя, касаний и датчика наклона устройства
+            const isTouchOnlyDevice = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            function handlePointerCoords(clientX, clientY) {
+                if (prefersReducedMotion) return;
+                const w = Math.max(1, window.innerWidth || 1);
+                const h = Math.max(1, window.innerHeight || 1);
+                targetTiltX = ((clientX / w) - 0.5) * 8;
+                targetTiltY = ((0.5 - (clientY / h))) * 6;
+                updateGlassSpecularSpot(clientX, clientY);
+            }
+
+            if (!isTouchOnlyDevice) {
+                window.addEventListener('pointermove', function (e) {
+                    handlePointerCoords(e.clientX, e.clientY);
+                }, { passive: true });
+            }
+
+            window.addEventListener('touchmove', function (e) {
+                if (!e.touches || !e.touches.length) return;
+                handlePointerCoords(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+
+            window.addEventListener('pointerdown', function (e) {
+                handlePointerCoords(e.clientX, e.clientY);
+                spawnHolidayBurst(e.clientX, e.clientY);
+                if (activeHolidayObj && greetingShown) {
+                    updateRealTimeState(true);
+                }
+            }, { passive: true });
+
+            window.addEventListener('deviceorientation', function (e) {
+                if (prefersReducedMotion) return;
+                if (e.gamma == null || e.beta == null) return;
+                const normGamma = Math.max(-25, Math.min(25, e.gamma)) / 25;
+                const normBeta = Math.max(-25, Math.min(25, e.beta - 45)) / 25;
+                targetTiltX = normGamma * 6.5;
+                targetTiltY = -normBeta * 5;
+            }, { passive: true });
+
+            // Цикл анимации сцены и плавающего наклона карточки
+            function animateLoop() {
+                if (!isPlaying) return;
+                const elapsed = (performance.now() - startTime) / 1000;
+
+                renderScene(elapsed);
+
+                if (!greetingShown && elapsed >= 0.45) {
+                    showGreetingCard();
+                }
+
+                if (glassSheet && greetingShown) {
+                    currentTiltX += (targetTiltX - currentTiltX) * 0.08;
+                    currentTiltY += (targetTiltY - currentTiltY) * 0.08;
+                    const floatY = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.4) * 4.5;
+                    const baseTiltZ = -3.4;
+                    const tiltZ = prefersReducedMotion
+                        ? baseTiltZ
+                        : baseTiltZ - currentTiltX * 0.55 + Math.sin(elapsed * 0.9) * 1.6;
+                    const tiltX = currentTiltY + 2.2;
+                    glassSheet.style.transform = 'perspective(1000px) rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + currentTiltX.toFixed(2) + 'deg) rotateZ(' + tiltZ.toFixed(2) + 'deg) translateY(' + floatY.toFixed(2) + 'px)';
+                }
+
+                requestAnimationFrame(animateLoop);
+            }
+
+            // Работа с Telegram Bot API (отправка приветствий, лайков и получение видео)
+            function getServerCredentials() {
+                let stored = {};
+                let mediaStored = {};
+                try {
+                    stored = JSON.parse(localStorage.getItem(BOT_SERVER_CONFIG.STORAGE_KEY) || '{}');
+                } catch (_) {}
+                try {
+                    mediaStored = JSON.parse(localStorage.getItem(BOT_SERVER_CONFIG.MEDIA_STORAGE_KEY) || '{}');
+                } catch (_) {}
+                const params = new URLSearchParams(window.location.search);
+                return {
+                    token: (params.get('bot_token') || stored.token || mediaStored.token || BOT_SERVER_CONFIG.BOT_TOKEN || '').trim(),
+                    chatId: String(params.get('chat_id') || stored.chatId || mediaStored.chatId || BOT_SERVER_CONFIG.CHAT_ID || '').trim()
+                };
+            }
+
+            function saveCachedChatId(chatId) {
+                if (!chatId) return;
+                try {
+                    const stored = JSON.parse(localStorage.getItem(BOT_SERVER_CONFIG.STORAGE_KEY) || '{}');
+                    stored.chatId = String(chatId);
+                    localStorage.setItem(BOT_SERVER_CONFIG.STORAGE_KEY, JSON.stringify(stored));
+                } catch (_) {}
+            }
+
+            async function discoverChatIdFromBot(token) {
+                if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe) {
+                    const unsafe = window.Telegram.WebApp.initDataUnsafe;
+                    if (unsafe.chat && unsafe.chat.id) {
+                        saveCachedChatId(unsafe.chat.id);
+                        return String(unsafe.chat.id);
+                    }
+                    if (unsafe.user && unsafe.user.id) {
+                        saveCachedChatId(unsafe.user.id);
+                        return String(unsafe.user.id);
+                    }
+                }
+                try {
+                    const res = await fetch('https://api.telegram.org/bot' + encodeURIComponent(token) + '/getUpdates?limit=50', {
+                        cache: 'no-store'
+                    });
+                    const data = await res.json();
+                    if (data.ok && Array.isArray(data.result)) {
+                        for (let i = data.result.length - 1; i >= 0; i--) {
+                            const upd = data.result[i];
+                            const msg = upd.message || upd.edited_message || upd.channel_post || upd.my_chat_member;
+                            if (msg && msg.chat && msg.chat.id) {
+                                saveCachedChatId(msg.chat.id);
+                                return String(msg.chat.id);
+                            }
+                        }
+                    }
+                } catch (_) {}
+                return '';
+            }
+
+            async function sendToBot(text) {
+                const cleanText = (text || '').trim();
+                if (!cleanText) return { ok: false, reason: 'empty' };
+                const creds = getServerCredentials();
+                if (!creds.token) return { ok: false, reason: 'no_token' };
+
+                let chatId = creds.chatId;
+                if (!chatId) {
+                    chatId = await discoverChatIdFromBot(creds.token);
+                }
+                if (!chatId) {
+                    return { ok: false, reason: 'no_chat' };
+                }
+
+                try {
+                    const res = await fetch('https://api.telegram.org/bot' + encodeURIComponent(creds.token) + '/sendMessage', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: chatId,
+                            text: cleanText
+                        })
+                    });
+                    const data = await res.json();
+                    return { ok: Boolean(data.ok), reason: data.description || '' };
+                } catch (err) {
+                    console.error('Ошибка отправки сообщения в бота:', err);
+                    return { ok: false, reason: 'network' };
+                }
+            }
+
+            async function resolveTelegramFileUrl(token, fileId) {
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
+                try {
+                    const res = await fetch('https://api.telegram.org/bot' + encodeURIComponent(token) + '/getFile?file_id=' + encodeURIComponent(fileId), {
+                        cache: 'no-store',
+                        signal: controller ? controller.signal : undefined
+                    });
+                    if (timeoutId) clearTimeout(timeoutId);
+                    if (!res.ok) return '';
+                    const data = await res.json();
+                    if (data.ok && data.result && data.result.file_path) {
+                        return 'https://api.telegram.org/file/bot' + encodeURIComponent(token) + '/' + data.result.file_path;
+                    }
+                } catch (_) {
+                    if (timeoutId) clearTimeout(timeoutId);
+                }
+                return '';
+            }
+
+            function extractVideoMediaFromMessage(msg) {
+                if (!msg) return null;
+                if (msg.video && msg.video.file_id) return msg.video;
+                if (msg.video_note && msg.video_note.file_id) return msg.video_note;
+                if (msg.animation && msg.animation.file_id) return msg.animation;
+                if (msg.document && msg.document.file_id && msg.document.mime_type && msg.document.mime_type.indexOf('video/') === 0) {
+                    return msg.document;
+                }
+                return null;
+            }
+
+            // Извлечение аудиофайла (audio, voice или аудио-документа) из сообщения бота
+            function extractAudioMediaFromMessage(msg) {
+                if (!msg) return null;
+                if (msg.audio && msg.audio.file_id) return msg.audio;
+                if (msg.voice && msg.voice.file_id) return msg.voice;
+                if (msg.document && msg.document.file_id && msg.document.mime_type && msg.document.mime_type.indexOf('audio/') === 0) {
+                    return msg.document;
+                }
+                return null;
+            }
+
+            function clearDeletedVideoState() {
+                cachedServerVideoUrl = '';
+                cachedVideoUpdateId = 0;
+                cachedVideoFileId = '';
+            }
+
+            function clearDeletedAudioState() {
+                cachedServerAudioUrl = '';
+                cachedAudioUpdateId = 0;
+                cachedAudioFileId = '';
+                isAudioPlaying = false;
+                if (botAudioPlayer) {
+                    botAudioPlayer.pause();
+                    botAudioPlayer.removeAttribute('src');
+                }
+                if (musicBotBtn) musicBotBtn.classList.remove('is-playing');
+                if (musicBotLabel) musicBotLabel.textContent = 'Музыка';
+            }
+
+            function resetLikeButtonState() {
+                if (likeVideoBtn && likeVideoIcon && likeVideoLabel) {
+                    likeVideoBtn.classList.remove('is-liked');
+                    likeVideoIcon.setAttribute('fill', 'none');
+                    likeVideoLabel.textContent = 'Нравится';
+                }
+            }
+
+            async function fetchLatestVideoFromBotServer(forceRefresh) {
+                if (isSyncingMedia && !forceRefresh) return cachedServerVideoUrl;
+                const creds = getServerCredentials();
+                if (!creds.token) {
+                    clearDeletedVideoState();
+                    clearDeletedAudioState();
+                    return '';
+                }
+
+                isSyncingMedia = true;
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
+
+                try {
+                    const res = await fetch('https://api.telegram.org/bot' + encodeURIComponent(creds.token) + '/getUpdates?limit=100&_t=' + Date.now(), {
+                        cache: 'no-store',
+                        signal: controller ? controller.signal : undefined
+                    });
+                    if (timeoutId) clearTimeout(timeoutId);
+                    if (!res.ok) {
+                        clearDeletedVideoState();
+                        return '';
+                    }
+                    const data = await res.json();
+                    if (!data.ok || !Array.isArray(data.result)) {
+                        clearDeletedVideoState();
+                        return '';
+                    }
+
+                    let latestFileId = '';
+                    let latestUpdateId = 0;
+                    let latestAudioFileId = '';
+                    let latestAudioUpdateId = 0;
+                    let audioClearedByCommand = false;
+
+                    for (let i = data.result.length - 1; i >= 0; i--) {
+                        const upd = data.result[i];
+                        const msg = upd.message || upd.edited_message || upd.channel_post || upd.edited_channel_post;
+                        if (!msg) continue;
+
+                        if (typeof msg.text === 'string') {
+                            const cmd = msg.text.trim().toLowerCase();
+                            if (cmd === '/delete' || cmd === '/clear' || cmd === 'удалить' || cmd === 'удалить видео') {
+                                clearDeletedVideoState();
+                            }
+                            if (cmd === '/delmusic' || cmd === '/clearmusic' || cmd === 'удалить музыку') {
+                                audioClearedByCommand = true;
+                                latestAudioFileId = '';
+                            }
+                        }
+
+                        if (!latestFileId) {
+                            const media = extractVideoMediaFromMessage(msg) || extractVideoMediaFromMessage(msg.reply_to_message);
+                            if (media && media.file_id) {
+                                latestFileId = media.file_id;
+                                latestUpdateId = upd.update_id || 0;
+                            }
+                        }
+
+                        if (!audioClearedByCommand && !latestAudioFileId) {
+                            const audioMedia = extractAudioMediaFromMessage(msg) || extractAudioMediaFromMessage(msg.reply_to_message);
+                            if (audioMedia && audioMedia.file_id) {
+                                latestAudioFileId = audioMedia.file_id;
+                                latestAudioUpdateId = upd.update_id || 0;
+                            }
+                        }
+                    }
+
+                    if (audioClearedByCommand || !latestAudioFileId) {
+                        clearDeletedAudioState();
+                    } else {
+                        const resolvedAudioUrl = await resolveTelegramFileUrl(creds.token, latestAudioFileId);
+                        if (resolvedAudioUrl) {
+                            const isNewAudio = (latestAudioFileId !== cachedAudioFileId) || (latestAudioUpdateId !== cachedAudioUpdateId);
+                            cachedServerAudioUrl = resolvedAudioUrl;
+                            cachedAudioFileId = latestAudioFileId;
+                            cachedAudioUpdateId = latestAudioUpdateId;
+
+                            if (isNewAudio && botAudioPlayer) {
+                                botAudioPlayer.src = cachedServerAudioUrl;
+                                if (isAudioPlaying) {
+                                    botAudioPlayer.play().catch(function () {});
+                                }
+                            }
+                        } else {
+                            clearDeletedAudioState();
+                        }
+                    }
+
+                    if (!latestFileId) {
+                        clearDeletedVideoState();
+                        return '';
+                    }
+
+                    const resolvedUrl = await resolveTelegramFileUrl(creds.token, latestFileId);
+                    if (!resolvedUrl) {
+                        clearDeletedVideoState();
+                        return '';
+                    }
+
+                    const isNewVideo = (latestFileId !== cachedVideoFileId) || (latestUpdateId !== cachedVideoUpdateId);
+                    cachedServerVideoUrl = resolvedUrl;
+                    cachedVideoUpdateId = latestUpdateId;
+                    cachedVideoFileId = latestFileId;
+
+                    if (isNewVideo && holidayVideoOverlay && holidayVideoOverlay.classList.contains('is-open') && holidayVideoPlayer) {
+                        resetLikeButtonState();
+                        holidayVideoPlayer.src = cachedServerVideoUrl;
+                        holidayVideoPlayer.play().catch(function () {});
+                    }
+
+                    return cachedServerVideoUrl;
+                } catch (err) {
+                    if (timeoutId) clearTimeout(timeoutId);
+                    console.error('Ошибка чтения медиа из бота:', err);
+                    if (forceRefresh) {
+                        clearDeletedVideoState();
+                        return '';
+                    }
+                } finally {
+                    isSyncingMedia = false;
+                }
+                return cachedServerVideoUrl;
+            }
+
+            if (botAudioPlayer) {
+                botAudioPlayer.addEventListener('error', function () {
+                    clearDeletedAudioState();
+                    if (musicBotLabel) {
+                        musicBotLabel.textContent = 'Нет трека';
+                        setTimeout(function () {
+                            if (!isAudioPlaying && musicBotLabel) {
+                                musicBotLabel.textContent = 'Музыка';
+                            }
+                        }, 2400);
+                    }
+                });
+            }
+
+            if (musicBotBtn) {
+                musicBotBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+                musicBotBtn.addEventListener('click', async function (e) {
+                    e.stopPropagation();
+                    triggerHaptic('light');
+
+                    if (isAudioPlaying && botAudioPlayer) {
+                        botAudioPlayer.pause();
+                        isAudioPlaying = false;
+                        musicBotBtn.classList.remove('is-playing');
+                        if (musicBotLabel) musicBotLabel.textContent = 'Музыка';
+                        return;
+                    }
+
+                    if (musicBotLabel) musicBotLabel.textContent = 'Загрузка...';
+                    let audioUrl = cachedServerAudioUrl;
+                    if (!audioUrl) {
+                        await fetchLatestVideoFromBotServer(true);
+                        audioUrl = cachedServerAudioUrl;
+                    }
+
+                    if (!audioUrl || !botAudioPlayer) {
+                        if (musicBotLabel) musicBotLabel.textContent = 'Нет музыки';
+                        setTimeout(function () {
+                            if (!isAudioPlaying && musicBotLabel) {
+                                musicBotLabel.textContent = 'Музыка';
+                            }
+                        }, 2400);
+                        return;
+                    }
+
+                    try {
+                        if (botAudioPlayer.src !== audioUrl) {
+                            botAudioPlayer.src = audioUrl;
+                        }
+                        await botAudioPlayer.play();
+                        isAudioPlaying = true;
+                        triggerHaptic('success');
+                        musicBotBtn.classList.add('is-playing');
+                        if (musicBotLabel) musicBotLabel.textContent = 'Играет';
+                        spawnHolidayBurst(window.innerWidth - 65, 36);
+                    } catch (_) {
+                        isAudioPlaying = false;
+                        musicBotBtn.classList.remove('is-playing');
+                        if (musicBotLabel) musicBotLabel.textContent = 'Повтор';
+                        setTimeout(function () {
+                            if (!isAudioPlaying && musicBotLabel) {
+                                musicBotLabel.textContent = 'Музыка';
+                            }
+                        }, 2200);
+                    }
+                });
+            }
+
+            let isCheckingVideo = false;
+            if (watchHolidayBtn && holidayVideoOverlay && holidayVideoPlayer) {
+                watchHolidayBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+                watchHolidayBtn.addEventListener('click', async function (e) {
+                    e.stopPropagation();
+                    if (isCheckingVideo) return;
+
+                    const defaultBtnHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg><span>Смотреть</span>';
+
+                    if (!canWatchHolidayVideoNow()) {
+                        watchHolidayBtn.innerHTML = '<span>Доступно только в праздник</span>';
+                        setTimeout(function () {
+                            if (!isCheckingVideo) {
+                                watchHolidayBtn.innerHTML = defaultBtnHTML;
+                            }
+                        }, 2600);
+                        return;
+                    }
+
+                    isCheckingVideo = true;
+                    watchHolidayBtn.innerHTML = '<span>Проверка видео...</span>';
+
+                    let videoUrl = '';
+                    try {
+                        videoUrl = await fetchLatestVideoFromBotServer(true);
+                    } catch (_) {
+                        videoUrl = '';
+                    }
+
+                    isCheckingVideo = false;
+
+                    if (!videoUrl) {
+                        watchHolidayBtn.innerHTML = '<span>Видео не найдено или удалено</span>';
+                        setTimeout(function () {
+                            if (!isCheckingVideo) {
+                                watchHolidayBtn.innerHTML = defaultBtnHTML;
+                            }
+                        }, 3000);
+                        return;
+                    }
+
+                    watchHolidayBtn.innerHTML = defaultBtnHTML;
+                    resetLikeButtonState();
+                    if (holidayVideoStatusNote) {
+                        holidayVideoStatusNote.textContent = '';
+                        holidayVideoStatusNote.classList.add('hidden');
+                    }
+                    holidayVideoPlayer.src = videoUrl;
+                    holidayVideoOverlay.classList.add('is-open');
+                    holidayVideoPlayer.play().catch(function () {});
+                });
+            }
+
+            if (holidayVideoOverlay) {
+                holidayVideoOverlay.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+                holidayVideoOverlay.addEventListener('click', function (e) { e.stopPropagation(); });
+            }
+
+            if (closeVideoBtn && holidayVideoOverlay && holidayVideoPlayer) {
+                closeVideoBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+                closeVideoBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    holidayVideoPlayer.pause();
+                    holidayVideoPlayer.removeAttribute('src');
+                    if (holidayVideoStatusNote) {
+                        holidayVideoStatusNote.textContent = '';
+                        holidayVideoStatusNote.classList.add('hidden');
+                    }
+                    holidayVideoOverlay.classList.remove('is-open');
+                });
+            }
+
+            if (likeVideoBtn) {
+                likeVideoBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+                likeVideoBtn.addEventListener('click', async function (e) {
+                    e.stopPropagation();
+                    if (likeVideoBtn.classList.contains('is-liked')) return;
+
+                    triggerHaptic('success');
+                    likeVideoBtn.classList.add('is-liked');
+                    if (likeVideoIcon) likeVideoIcon.setAttribute('fill', 'currentColor');
+                    if (likeVideoLabel) likeVideoLabel.textContent = 'Отправка...';
+
+                    spawnHolidayBurst(window.innerWidth * 0.5, window.innerHeight * 0.78);
+
+                    let senderName = 'Гость';
+                    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+                        const u = window.Telegram.WebApp.initDataUnsafe.user;
+                        senderName = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || 'Гость';
+                    }
+                    const holidayTitle = activeHolidayObj ? activeHolidayObj.name : 'Праздничное видео';
+                    const res = await sendToBot('❤️ Новый лайк на видео!\nПраздник: ' + holidayTitle + '\nОт: ' + senderName);
+                    if (likeVideoLabel) {
+                        likeVideoLabel.textContent = res.ok ? 'Нравится ❤️' : 'Лайк засчитан';
+                    }
+                });
+            }
+
+            if (holidayVideoPlayer) {
+                holidayVideoPlayer.addEventListener('error', function () {
+                    clearDeletedVideoState();
+                    if (holidayVideoStatusNote && holidayVideoOverlay && holidayVideoOverlay.classList.contains('is-open')) {
+                        holidayVideoStatusNote.textContent = 'Видео недоступно или было удалено в Telegram.';
+                        holidayVideoStatusNote.classList.remove('hidden');
+                    }
+                    if (watchHolidayBtn) {
+                        const defaultBtnHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg><span>Смотреть</span>';
+                        watchHolidayBtn.innerHTML = '<span>Видео не найдено или удалено</span>';
+                        setTimeout(function () {
+                            watchHolidayBtn.innerHTML = defaultBtnHTML;
+                        }, 3000);
+                    }
+                });
+            }
+
+            // Запуск приложения и фоновых таймеров
+            function startExperience() {
+                if (isPlaying) return;
+                isPlaying = true;
+                startTime = performance.now();
+                updateRealTimeState(false);
+                fetchLatestVideoFromBotServer(true);
+                if (!videoMonitorTimer) {
+                    videoMonitorTimer = setInterval(function () {
+                        fetchLatestVideoFromBotServer(true);
+                    }, 5000);
+                }
+                if (!clockTimer) {
+                    clockTimer = setInterval(function () {
+                        updateRealTimeState(false);
+                    }, 1000);
+                }
+                requestAnimationFrame(animateLoop);
+            }
+
+            if (document.readyState === 'loading') {
+                window.addEventListener('DOMContentLoaded', startExperience);
+            } else {
+                startExperience();
+            }
+        })();
+    </script>
+</body>
+</html>
