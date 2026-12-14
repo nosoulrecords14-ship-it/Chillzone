@@ -1,0 +1,2939 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#020614">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Праздничная открытка</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000000;
+            color: #ffffff;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .font-display {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* Полноэкранная анимированная заставка перед запуском приложения */
+        #splash-intro-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+            overflow: hidden;
+        }
+
+        #splash-intro-screen.is-leaving {
+            opacity: 0;
+            transform: scale(1.06);
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .splash-ambient-glow {
+            position: absolute;
+            width: min(76vw, 460px);
+            height: min(36vw, 220px);
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(186, 230, 253, 0.05) 45%, rgba(0, 0, 0, 0) 75%);
+            filter: blur(22px);
+            opacity: 0;
+            animation: splashGlowPulse 2.8s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes splashGlowPulse {
+            0% {
+                opacity: 0;
+                transform: scale(0.75);
+            }
+            45% {
+                opacity: 1;
+                transform: scale(1.04);
+            }
+            100% {
+                opacity: 0.75;
+                transform: scale(1);
+            }
+        }
+
+        .splash-wordmark {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fredoka', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            font-size: clamp(2.35rem, 9.6vw, 5.1rem);
+            font-weight: 700;
+            line-height: 1.08;
+            letter-spacing: -0.015em;
+            color: #ffffff;
+            text-align: center;
+        }
+
+        .splash-char {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(22px) scale(0.76) rotate(-7deg);
+            filter: blur(6px);
+            animation: splashCharPop 0.72s cubic-bezier(0.22, 1.28, 0.38, 1) forwards;
+            animation-delay: calc(var(--char-index, 0) * 52ms + 140ms);
+            text-shadow: 0 0 24px rgba(255, 255, 255, 0.24);
+        }
+
+        .splash-space {
+            display: inline-block;
+            width: 0.34em;
+        }
+
+        @keyframes splashCharPop {
+            0% {
+                opacity: 0;
+                transform: translateY(22px) scale(0.76) rotate(-7deg);
+                filter: blur(6px);
+            }
+            65% {
+                opacity: 1;
+                transform: translateY(-4px) scale(1.05) rotate(1.5deg);
+                filter: blur(0px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0px) scale(1) rotate(0deg);
+                filter: blur(0px);
+            }
+        }
+
+        .splash-sparkle-dot {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 9999px;
+            background: #ffffff;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+            opacity: 0;
+            animation: splashSparkleTwinkle 2.4s ease-in-out infinite;
+            animation-delay: var(--spark-delay, 0s);
+            pointer-events: none;
+        }
+
+        @keyframes splashSparkleTwinkle {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(0.4);
+            }
+            50% {
+                opacity: 0.9;
+                transform: scale(1.25);
+            }
+        }
+
+        #cinema-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+        }
+
+        /* Верхняя правая плашка «Музыка» в стиле жидкого стекла с гранью */
+        #music-bot-btn {
+            position: fixed;
+            top: max(46px, calc(env(safe-area-inset-top) + 34px));
+            right: max(20px, calc(env(safe-area-inset-right) + 16px));
+            z-index: 25;
+            min-width: clamp(104px, 24vw, 128px);
+            min-height: 48px;
+            padding: 0 20px;
+            border-radius: 15px 10px 16px 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            overflow: hidden;
+            background: linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.18) 0%,
+                rgba(186, 230, 253, 0.07) 45%,
+                rgba(15, 23, 42, 0.16) 100%
+            );
+            backdrop-filter: blur(14px) saturate(185%) contrast(108%);
+            -webkit-backdrop-filter: blur(14px) saturate(185%) contrast(108%);
+            border: 1.5px solid rgba(255, 255, 255, 0.42);
+            box-shadow:
+                0 12px 26px -10px rgba(0, 0, 0, 0.42),
+                0 0 0 1px rgba(186, 230, 253, 0.14),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.62),
+                inset 0 -1.5px 2px rgba(15, 23, 42, 0.35),
+                inset 1.5px 0 1px rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            transform: translate3d(var(--music-x, 0px), var(--music-y, 0px), 0) rotate(-13deg);
+            cursor: pointer;
+            transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        #music-bot-btn:hover {
+            background: linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.26) 0%,
+                rgba(186, 230, 253, 0.11) 50%,
+                rgba(255, 255, 255, 0.16) 100%
+            );
+            border-color: rgba(255, 255, 255, 0.66);
+        }
+
+        #music-bot-btn:active {
+            transform: translate3d(var(--music-x, 0px), var(--music-y, 0px), 0) rotate(-13deg) scale(0.94);
+        }
+
+        #music-bot-btn.is-playing {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(56, 189, 248, 0.28));
+            border-color: rgba(167, 243, 208, 0.78);
+            box-shadow:
+                0 12px 26px -8px rgba(16, 185, 129, 0.36),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.7),
+                inset 0 -1.5px 2px rgba(6, 78, 59, 0.4);
+        }
+
+        /* Кнопка «Поделиться» в стиле жидкого стекла с гранью */
+        #share-holiday-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: 9999px;
+            background: linear-gradient(
+                140deg,
+                rgba(255, 255, 255, 0.2) 0%,
+                rgba(186, 230, 253, 0.08) 50%,
+                rgba(15, 23, 42, 0.18) 100%
+            );
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            border: 1.5px solid rgba(255, 255, 255, 0.42);
+            box-shadow:
+                0 10px 22px -10px rgba(0, 0, 0, 0.4),
+                inset 0 1.5px 1.2px rgba(255, 255, 255, 0.6),
+                inset 0 -1.5px 1.8px rgba(15, 23, 42, 0.35);
+            color: #f8fafc;
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease;
+        }
+
+        #share-holiday-btn:hover {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(56, 189, 248, 0.26));
+            border-color: rgba(167, 243, 208, 0.72);
+        }
+
+        #share-holiday-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Контейнер карточки */
+        #greeting-card {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: max(94px, calc(env(safe-area-inset-top) + 78px)) 16px max(24px, calc(env(safe-area-inset-bottom) + 16px));
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        #greeting-card.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Центральная стеклянная карточка в стиле жидкого стекла с гранью */
+        .ios-glass-sheet {
+            position: relative;
+            overflow: visible;
+            width: min(88vw, 490px);
+            max-width: 100%;
+            min-height: clamp(320px, 46dvh, 440px);
+            padding: clamp(18px, 3vw, 26px) clamp(18px, 4vw, 30px) clamp(20px, 3.2vw, 26px);
+            border-radius: 42px 34px 44px 36px;
+            text-align: center;
+            background: linear-gradient(
+                148deg,
+                rgba(255, 255, 255, 0.03) 0%,
+                rgba(224, 242, 254, 0.01) 40%,
+                rgba(167, 243, 208, 0.01) 72%,
+                rgba(255, 255, 255, 0.025) 100%
+            );
+            backdrop-filter: blur(5px) saturate(145%) brightness(102%);
+            -webkit-backdrop-filter: blur(5px) saturate(145%) brightness(102%);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow:
+                0 16px 36px -16px rgba(2, 6, 23, 0.28),
+                0 0 0 1px rgba(255, 255, 255, 0.06),
+                inset 0 1.2px 1.2px rgba(255, 255, 255, 0.42),
+                inset 0 -1px 1.5px rgba(255, 255, 255, 0.08),
+                inset 1.2px 0 1px rgba(255, 255, 255, 0.16);
+            transform: rotate(-7.5deg);
+            will-change: transform;
+            transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+
+        @keyframes ribbonFloat {
+            0%, 100% {
+                transform: translate3d(var(--plaque-drag-x, 0px), var(--plaque-drag-y, 0px), 0) translateY(0px) rotate(-1.4deg);
+            }
+            50% {
+                transform: translate3d(var(--plaque-drag-x, 0px), var(--plaque-drag-y, 0px), 0) translateY(-2.5px) rotate(0.8deg);
+            }
+        }
+
+        @keyframes badgeFloat {
+            0%, 100% {
+                transform: translate3d(var(--badge-drag-x, 0px), var(--badge-drag-y, 0px), 0) translateY(0px) rotate(1deg);
+                border-color: rgba(255, 255, 255, 0.22);
+            }
+            50% {
+                transform: translate3d(var(--badge-drag-x, 0px), var(--badge-drag-y, 0px), 0) translateY(-2px) rotate(1.8deg);
+                border-color: rgba(255, 255, 255, 0.36);
+            }
+        }
+
+        @keyframes ribbonSweep {
+            0% {
+                transform: translateX(-150%) skewX(-22deg);
+            }
+            45%, 100% {
+                transform: translateX(250%) skewX(-22deg);
+            }
+        }
+
+        #holiday-ribbon-banner {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 10px;
+            padding: 6px 18px 7px 14px;
+            border-radius: 20px 11px 22px 12px;
+            background: linear-gradient(
+                140deg,
+                rgba(255, 255, 255, 0.22) 0%,
+                rgba(186, 230, 253, 0.08) 50%,
+                rgba(15, 23, 42, 0.16) 100%
+            );
+            backdrop-filter: blur(11px) saturate(175%);
+            -webkit-backdrop-filter: blur(11px) saturate(175%);
+            border: 1.5px solid rgba(255, 255, 255, 0.42);
+            box-shadow:
+                0 8px 18px -10px rgba(0, 0, 0, 0.35),
+                inset 0 1.5px 1.2px rgba(255, 255, 255, 0.6),
+                inset 0 -1.5px 1.5px rgba(15, 23, 42, 0.3);
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            animation: ribbonFloat 3.6s ease-in-out infinite;
+        }
+
+        #holiday-ribbon-banner::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+            animation: ribbonSweep 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .card-garland-bar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .garland-bulb {
+            width: 7px;
+            height: 9px;
+            border-radius: 40% 40% 50% 50%;
+            background: var(--bulb-color, #fde047);
+            box-shadow: 0 0 9px var(--bulb-glow, rgba(253, 224, 71, 0.65));
+            animation: bulbTwinkle 2.4s ease-in-out infinite;
+        }
+
+        .garland-bulb:nth-child(2n) { animation-delay: 0.45s; }
+        .garland-bulb:nth-child(3n) { animation-delay: 0.9s; }
+
+        @keyframes bulbTwinkle {
+            0%, 100% {
+                opacity: 0.55;
+                transform: translateY(0px) scale(0.92);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(1.5px) scale(1.12);
+            }
+        }
+
+        #card-top-prop {
+            position: absolute;
+            top: clamp(-36px, -5.2vw, -28px);
+            right: clamp(14px, 4vw, 24px);
+            width: clamp(60px, 13vw, 82px);
+            height: clamp(48px, 10vw, 66px);
+            pointer-events: none;
+            z-index: 5;
+            transform-origin: 25% 88%;
+            filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.52));
+            animation: topPropSway 3.8s ease-in-out infinite;
+        }
+
+        @keyframes topPropSway {
+            0%, 100% {
+                transform: rotate(-3deg) translateY(0px);
+            }
+            50% {
+                transform: rotate(4.5deg) translateY(-2px);
+            }
+        }
+
+        .glass-corner-accent {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.55;
+            border-color: var(--card-accent, rgba(110, 231, 183, 0.72));
+        }
+
+        .glass-corner-accent.is-tl { top: 10px; left: 10px; border-top: 1.5px solid; border-left: 1.5px solid; border-top-left-radius: 7px; }
+        .glass-corner-accent.is-tr { top: 10px; right: 10px; border-top: 1.5px solid; border-right: 1.5px solid; border-top-right-radius: 7px; }
+        .glass-corner-accent.is-bl { bottom: 10px; left: 10px; border-bottom: 1.5px solid; border-left: 1.5px solid; border-bottom-left-radius: 7px; }
+        .glass-corner-accent.is-br { bottom: 10px; right: 10px; border-bottom: 1.5px solid; border-right: 1.5px solid; border-bottom-right-radius: 7px; }
+
+        #greeting-headline {
+            font-size: clamp(1.25rem, 4.4vw, 2.15rem);
+            line-height: 1.14;
+            letter-spacing: -0.015em;
+            filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.55));
+        }
+
+        #greeting-body {
+            max-width: min(44ch, 100%);
+            font-size: clamp(0.84rem, 2.5vw, 1.02rem);
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+        }
+
+        .waiting-status-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            padding: 5px 14px;
+            border-radius: 9999px;
+            background: linear-gradient(140deg, rgba(255, 255, 255, 0.045), rgba(224, 242, 254, 0.015));
+            backdrop-filter: blur(4px) saturate(140%);
+            -webkit-backdrop-filter: blur(4px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            box-shadow:
+                0 4px 10px -4px rgba(15, 23, 42, 0.12),
+                inset 0 1px 1px rgba(255, 255, 255, 0.42);
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-shadow: 0 1px 6px rgba(2, 6, 23, 0.65);
+        }
+
+        .countdown-tiles-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            width: 100%;
+            margin-top: 2px;
+            margin-bottom: 10px;
+        }
+
+        .countdown-tile-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 4px;
+            border-radius: 16px;
+            background: linear-gradient(
+                155deg,
+                rgba(255, 255, 255, 0.035) 0%,
+                rgba(224, 242, 254, 0.01) 52%,
+                rgba(255, 255, 255, 0.03) 100%
+            );
+            backdrop-filter: blur(4px) saturate(140%);
+            -webkit-backdrop-filter: blur(4px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow:
+                0 6px 14px -8px rgba(15, 23, 42, 0.14),
+                inset 0 1px 1px rgba(255, 255, 255, 0.42),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+        }
+
+        .countdown-tile-value {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: clamp(1rem, 4vw, 1.32rem);
+            font-weight: 900;
+            line-height: 1.1;
+            color: #ffffff;
+            text-shadow: 0 2px 12px rgba(2, 6, 23, 0.72), 0 0 18px rgba(255, 255, 255, 0.25);
+        }
+
+        .countdown-tile-label {
+            margin-top: 4px;
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.92);
+            text-shadow: 0 1px 6px rgba(2, 6, 23, 0.65);
+        }
+
+        .countdown-bottom-date-bar {
+            width: 100%;
+            padding: 9px 14px;
+            border-radius: 9999px;
+            background: linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.035) 0%,
+                rgba(224, 242, 254, 0.01) 50%,
+                rgba(255, 255, 255, 0.03) 100%
+            );
+            backdrop-filter: blur(4px) saturate(140%);
+            -webkit-backdrop-filter: blur(4px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow:
+                0 6px 14px -10px rgba(15, 23, 42, 0.14),
+                inset 0 1px 1px rgba(255, 255, 255, 0.38);
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-shadow: 0 1px 6px rgba(2, 6, 23, 0.65);
+            text-align: center;
+        }
+
+        #watch-holiday-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 20px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, var(--btn-grad-a, rgba(16, 185, 129, 0.38)), var(--btn-grad-b, rgba(56, 189, 248, 0.34)));
+            backdrop-filter: blur(11px) saturate(175%);
+            -webkit-backdrop-filter: blur(11px) saturate(175%);
+            border: 1.5px solid rgba(255, 255, 255, 0.48);
+            box-shadow:
+                0 10px 22px -8px var(--btn-shadow, rgba(16, 185, 129, 0.34)),
+                inset 0 1.5px 1.2px rgba(255, 255, 255, 0.65),
+                inset 0 -1.5px 1.8px rgba(15, 23, 42, 0.32);
+            color: #ffffff;
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        #watch-holiday-btn:active {
+            transform: scale(0.95);
+        }
+
+        .card-actions-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        #holiday-countdown-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 6px 15px;
+            border-radius: 16px 10px 17px 11px;
+            background: linear-gradient(140deg, rgba(255, 255, 255, 0.18), rgba(15, 23, 42, 0.18));
+            backdrop-filter: blur(10px) saturate(170%);
+            -webkit-backdrop-filter: blur(10px) saturate(170%);
+            border: 1.5px solid rgba(255, 255, 255, 0.38);
+            box-shadow:
+                inset 0 1.2px 1px rgba(255, 255, 255, 0.52),
+                inset 0 -1.2px 1.5px rgba(15, 23, 42, 0.3);
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: #fef08a;
+        }
+
+        .ios-pill-badge {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 20px 8px 14px;
+            border-radius: 21px 12px 19px 10px;
+            background: linear-gradient(140deg, rgba(255, 255, 255, 0.18), rgba(15, 23, 42, 0.16));
+            backdrop-filter: blur(10px) saturate(170%);
+            -webkit-backdrop-filter: blur(10px) saturate(170%);
+            border: 1.5px solid rgba(255, 255, 255, 0.38);
+            box-shadow:
+                inset 0 1.2px 1.2px rgba(255, 255, 255, 0.56),
+                inset 0 -1.2px 1.5px rgba(15, 23, 42, 0.3);
+            animation: badgeFloat 4s ease-in-out infinite;
+        }
+
+        /* Полноэкранный видеоплеер */
+        #holiday-video-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(4, 3, 12, 0.88);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        #holiday-video-overlay.is-open {
+            display: flex;
+        }
+
+        #like-video-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+            padding: 12px 26px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        #like-video-btn.is-liked {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.72), rgba(236, 72, 153, 0.72));
+            border-color: rgba(251, 113, 133, 0.85);
+        }
+
+        /* Всплывающее уведомление */
+        #toast-message {
+            position: fixed;
+            bottom: max(20px, calc(env(safe-area-inset-bottom) + 14px));
+            left: 50%;
+            transform: translate(-50%, 16px);
+            z-index: 50;
+            padding: 10px 18px;
+            border-radius: 9999px;
+            background: rgba(15, 23, 42, 0.86);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            color: #fef08a;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease, transform 0.28s ease;
+            white-space: nowrap;
+            max-width: 90vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #toast-message.is-visible {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Анимированная заставка перед запуском приложения -->
+    <div id="splash-intro-screen" aria-label="Happy holiday">
+        <div class="splash-ambient-glow" aria-hidden="true"></div>
+        <span class="splash-sparkle-dot" style="top: 32%; left: 24%; --spark-delay: 0.3s;" aria-hidden="true"></span>
+        <span class="splash-sparkle-dot" style="top: 28%; right: 26%; --spark-delay: 0.7s;" aria-hidden="true"></span>
+        <span class="splash-sparkle-dot" style="bottom: 34%; left: 30%; --spark-delay: 1.05s;" aria-hidden="true"></span>
+        <span class="splash-sparkle-dot" style="bottom: 31%; right: 22%; --spark-delay: 0.5s;" aria-hidden="true"></span>
+
+        <div class="splash-wordmark" aria-hidden="true">
+            <span class="splash-char" style="--char-index: 0;">H</span>
+            <span class="splash-char" style="--char-index: 1;">a</span>
+            <span class="splash-char" style="--char-index: 2;">p</span>
+            <span class="splash-char" style="--char-index: 3;">p</span>
+            <span class="splash-char" style="--char-index: 4;">y</span>
+            <span class="splash-space"></span>
+            <span class="splash-char" style="--char-index: 6;">h</span>
+            <span class="splash-char" style="--char-index: 7;">o</span>
+            <span class="splash-char" style="--char-index: 8;">l</span>
+            <span class="splash-char" style="--char-index: 9;">i</span>
+            <span class="splash-char" style="--char-index: 10;">d</span>
+            <span class="splash-char" style="--char-index: 11;">a</span>
+            <span class="splash-char" style="--char-index: 12;">y</span>
+        </div>
+    </div>
+
+    <canvas id="cinema-canvas" aria-hidden="true"></canvas>
+
+    <!-- Кнопка музыки -->
+    <button id="music-bot-btn" type="button" title="Музыка из бота" aria-label="Музыка из бота">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <span id="music-bot-label">Музыка</span>
+    </button>
+
+    <!-- Центральный контейнер карточки -->
+    <div id="greeting-card">
+        <div id="ios-glass-card" class="ios-glass-sheet flex flex-col items-center">
+            <svg id="card-top-prop" viewBox="0 0 96 76" fill="none" aria-hidden="true"></svg>
+            <span class="glass-corner-accent is-tl" aria-hidden="true"></span>
+            <span class="glass-corner-accent is-tr" aria-hidden="true"></span>
+            <span class="glass-corner-accent is-bl" aria-hidden="true"></span>
+            <span class="glass-corner-accent is-br" aria-hidden="true"></span>
+
+            <div class="card-garland-bar" aria-hidden="true">
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+                <span class="garland-bulb"></span>
+            </div>
+
+            <div id="holiday-ribbon-banner" aria-hidden="true">
+                <svg id="holiday-ribbon-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></svg>
+                <span id="holiday-ribbon-label">Новый год</span>
+            </div>
+
+            <div id="waiting-countdown-view" class="w-full flex flex-col items-center">
+                <div class="waiting-status-pill">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <polyline points="12 7 12 12 15 15"></polyline>
+                    </svg>
+                    <span>ОЖИДАНИЕ ПРАЗДНИКА</span>
+                </div>
+
+                <h1 id="waiting-holiday-title" class="font-display font-black uppercase text-white mb-2">
+                    КАНУН НОВОГО ГОДА
+                </h1>
+
+                <p id="waiting-holiday-subtext" class="font-medium mb-3 text-center" style="max-width: 34ch; font-size: clamp(0.84rem, 2.5vw, 0.98rem); line-height: 1.45; color: rgba(241, 245, 249, 0.92);">
+                    До праздника осталось совсем немного. Наслаждайтесь северным сиянием и обратным отсчётом!
+                </p>
+
+                <div class="countdown-tiles-grid" aria-live="polite">
+                    <div class="countdown-tile-box">
+                        <span id="cd-days" class="countdown-tile-value">00</span>
+                        <span id="cd-days-label" class="countdown-tile-label">ДНЕЙ</span>
+                    </div>
+                    <div class="countdown-tile-box">
+                        <span id="cd-hours" class="countdown-tile-value">00</span>
+                        <span class="countdown-tile-label">ЧАСОВ</span>
+                    </div>
+                    <div class="countdown-tile-box">
+                        <span id="cd-minutes" class="countdown-tile-value">00</span>
+                        <span class="countdown-tile-label">МИНУТ</span>
+                    </div>
+                    <div class="countdown-tile-box">
+                        <span id="cd-seconds" class="countdown-tile-value">00</span>
+                        <span class="countdown-tile-label">СЕКУНД</span>
+                    </div>
+                </div>
+
+                <div id="waiting-date-bar" class="countdown-bottom-date-bar">
+                    31 ДЕКАБРЯ • КАНУН НОВОГО ГОДА
+                </div>
+
+                <div class="mt-3 flex items-center justify-center">
+                    <button id="share-holiday-btn-waiting" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-br from-white/20 via-sky-200/10 to-slate-900/20 hover:from-emerald-400/30 hover:to-sky-400/25 backdrop-blur-md border-[1.5px] border-white/40 hover:border-emerald-200/75 text-white font-display text-[10.5px] font-extrabold tracking-widest uppercase shadow-[0_10px_22px_-10px_rgba(0,0,0,0.42),inset_0_1.5px_1.2px_rgba(255,255,255,0.6),inset_0_-1.5px_1.8px_rgba(15,23,42,0.35)] cursor-pointer transition">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="18" cy="5" r="3"></circle>
+                            <circle cx="6" cy="12" r="3"></circle>
+                            <circle cx="18" cy="19" r="3"></circle>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                        </svg>
+                        <span>Поделиться</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="celebration-greeting-view" class="hidden w-full flex flex-col items-center">
+                <h1 id="greeting-headline" class="font-display font-black uppercase text-white mb-2.5">
+                    С НОВЫМ ГОДОМ!
+                </h1>
+                <p id="greeting-body" class="font-medium mb-3.5">
+                    Пусть бой курантов откроет главу самых счастливых событий, в доме пахнет хвоей и мандаринами, а каждое желание непременно сбудется!
+                </p>
+
+                <div class="card-actions-stack">
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button id="watch-holiday-btn" type="button">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                            </svg>
+                            <span>Смотреть</span>
+                        </button>
+
+                        <button id="share-holiday-btn" type="button">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="18" cy="5" r="3"></circle>
+                                <circle cx="6" cy="12" r="3"></circle>
+                                <circle cx="18" cy="19" r="3"></circle>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                            </svg>
+                            <span>Поделиться</span>
+                        </button>
+                    </div>
+
+                    <div id="holiday-countdown-badge" aria-live="polite">
+                        До праздника: —
+                    </div>
+
+                    <div id="greeting-signature" class="ios-pill-badge font-display text-[11px] font-bold tracking-wider uppercase text-amber-200">
+                        1 января • Новый год
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Видеоплеер -->
+    <div id="holiday-video-overlay" role="dialog" aria-modal="true" aria-label="Праздничное видео">
+        <div class="relative w-full max-w-2xl flex flex-col items-center">
+            <button id="close-video-btn" type="button" class="self-end mb-3 px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-display font-bold uppercase tracking-wider text-white cursor-pointer">
+                Закрыть
+            </button>
+            <video id="holiday-video-player" class="w-full max-h-[68dvh] rounded-3xl bg-black/70 border border-white/15 shadow-2xl" controls playsinline webkit-playsinline></video>
+            <p id="holiday-video-status-note" class="hidden mt-3 text-xs text-amber-200 text-center"></p>
+            <button id="like-video-btn" type="button">
+                <svg id="like-video-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <span id="like-video-label">Нравится</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="toast-message" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Управление анимированной заставкой перед запуском приложения
+            const splashIntroScreen = document.getElementById('splash-intro-screen');
+            let splashDismissed = false;
+
+            function dismissSplashScreen(onComplete) {
+                if (splashDismissed) {
+                    if (typeof onComplete === 'function') onComplete();
+                    return;
+                }
+                splashDismissed = true;
+                if (splashIntroScreen) {
+                    splashIntroScreen.classList.add('is-leaving');
+                    setTimeout(function () {
+                        try {
+                            if (splashIntroScreen.parentNode) {
+                                splashIntroScreen.parentNode.removeChild(splashIntroScreen);
+                            }
+                        } catch (_) {}
+                    }, 900);
+                }
+                if (typeof onComplete === 'function') onComplete();
+            }
+
+            // Инициализация Telegram WebApp при запуске внутри мессенджера
+            try {
+                if (window.Telegram && window.Telegram.WebApp) {
+                    window.Telegram.WebApp.ready();
+                    if (typeof window.Telegram.WebApp.expand === 'function') {
+                        window.Telegram.WebApp.expand();
+                    }
+                }
+            } catch (_) {}
+
+            const BOT_SERVER_CONFIG = {
+                BOT_TOKEN: '9277844481:AAGd-D1jY57tMINk_VPEdORc2AP5D6hLNLQ',
+                BOT_ID: '9277844481',
+                CHAT_ID: '-5562913775',
+                STORAGE_KEY: 'holiday_bot_server_creds_v1',
+                VIDEO_PERSIST_KEY: 'holiday_bot_last_video_v1',
+                AUDIO_PERSIST_KEY: 'holiday_bot_last_audio_v1',
+                BG_PERSIST_KEY: 'holiday_bot_custom_bg_v1',
+                BG_CLEARED_KEY: 'holiday_bot_custom_bg_cleared_v1',
+                OFFLINE_MEDIA_CACHE_KEY: 'holiday_offline_media_blobs_v1'
+            };
+
+            // Универсальное надёжное хранилище (localStorage + sessionStorage + cookie + память)
+            // Работает в любых браузерах (Safari/iOS, Chrome/Android, Firefox, Edge, WebView) и при ограничениях приватного режима
+            const memoryFallbackStore = {};
+            const persistentStorage = (function () {
+                let hasLocalStorage = false;
+                let hasSessionStorage = false;
+                try {
+                    const testKey = '__hc_ls_test__';
+                    window.localStorage.setItem(testKey, '1');
+                    window.localStorage.removeItem(testKey);
+                    hasLocalStorage = true;
+                } catch (_) {
+                    hasLocalStorage = false;
+                }
+                try {
+                    const testKeyS = '__hc_ss_test__';
+                    window.sessionStorage.setItem(testKeyS, '1');
+                    window.sessionStorage.removeItem(testKeyS);
+                    hasSessionStorage = true;
+                } catch (_) {
+                    hasSessionStorage = false;
+                }
+
+                function writeCookie(k, v) {
+                    try {
+                        if (!v || v.length > 3500) return;
+                        document.cookie = encodeURIComponent(k) + '=' + encodeURIComponent(v) + '; max-age=31536000; path=/; SameSite=Lax';
+                    } catch (_) {}
+                }
+
+                function readCookie(k) {
+                    try {
+                        const prefix = encodeURIComponent(k) + '=';
+                        const parts = (document.cookie || '').split(';');
+                        for (let i = 0; i < parts.length; i++) {
+                            const item = parts[i].trim();
+                            if (item.indexOf(prefix) === 0) {
+                                return decodeURIComponent(item.slice(prefix.length));
+                            }
+                        }
+                    } catch (_) {}
+                    return null;
+                }
+
+                function eraseCookie(k) {
+                    try {
+                        document.cookie = encodeURIComponent(k) + '=; max-age=0; path=/; SameSite=Lax';
+                    } catch (_) {}
+                }
+
+                return {
+                    getItem: function (key) {
+                        if (Object.prototype.hasOwnProperty.call(memoryFallbackStore, key) && memoryFallbackStore[key] !== null) {
+                            return memoryFallbackStore[key];
+                        }
+                        if (hasLocalStorage) {
+                            try {
+                                const val = window.localStorage.getItem(key);
+                                if (val !== null && val !== undefined) {
+                                    memoryFallbackStore[key] = val;
+                                    return val;
+                                }
+                            } catch (_) {}
+                        }
+                        if (hasSessionStorage) {
+                            try {
+                                const sval = window.sessionStorage.getItem(key);
+                                if (sval !== null && sval !== undefined) {
+                                    memoryFallbackStore[key] = sval;
+                                    return sval;
+                                }
+                            } catch (_) {}
+                        }
+                        const cval = readCookie(key);
+                        if (cval !== null && cval !== undefined) {
+                            memoryFallbackStore[key] = cval;
+                            return cval;
+                        }
+                        return null;
+                    },
+                    setItem: function (key, value) {
+                        const strVal = String(value);
+                        memoryFallbackStore[key] = strVal;
+                        if (hasLocalStorage) {
+                            try {
+                                window.localStorage.setItem(key, strVal);
+                            } catch (_) {}
+                        }
+                        if (hasSessionStorage) {
+                            try {
+                                window.sessionStorage.setItem(key, strVal);
+                            } catch (_) {}
+                        }
+                        writeCookie(key, strVal);
+                    },
+                    removeItem: function (key) {
+                        delete memoryFallbackStore[key];
+                        if (hasLocalStorage) {
+                            try {
+                                window.localStorage.removeItem(key);
+                            } catch (_) {}
+                        }
+                        if (hasSessionStorage) {
+                            try {
+                                window.sessionStorage.removeItem(key);
+                            } catch (_) {}
+                        }
+                        eraseCookie(key);
+                    }
+                };
+            })();
+
+            // IndexedDB для хранения крупных медиафайлов (фонов, музыки, видео) на всех устройствах без лимитов localStorage
+            const idbMediaStore = (function () {
+                let dbPromise = null;
+                const DB_NAME = 'HolidayCardMediaDB_v1';
+                const STORE_NAME = 'media_blobs';
+
+                function openDb() {
+                    if (dbPromise) return dbPromise;
+                    if (typeof window === 'undefined' || !('indexedDB' in window)) {
+                        return Promise.resolve(null);
+                    }
+                    dbPromise = new Promise(function (resolve) {
+                        try {
+                            const req = window.indexedDB.open(DB_NAME, 1);
+                            req.onupgradeneeded = function (e) {
+                                const db = e.target.result;
+                                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                                    db.createObjectStore(STORE_NAME);
+                                }
+                            };
+                            req.onsuccess = function (e) {
+                                resolve(e.target.result);
+                            };
+                            req.onerror = function () {
+                                resolve(null);
+                            };
+                        } catch (_) {
+                            resolve(null);
+                        }
+                    });
+                    return dbPromise;
+                }
+
+                return {
+                    save: function (kind, dataUrlOrUrl) {
+                        if (!kind || !dataUrlOrUrl) return;
+                        openDb().then(function (db) {
+                            if (!db) return;
+                            try {
+                                const tx = db.transaction(STORE_NAME, 'readwrite');
+                                const store = tx.objectStore(STORE_NAME);
+                                store.put(dataUrlOrUrl, kind);
+                            } catch (_) {}
+                        }).catch(function () {});
+                    },
+                    load: function (kind) {
+                        return openDb().then(function (db) {
+                            if (!db) return '';
+                            return new Promise(function (resolve) {
+                                try {
+                                    const tx = db.transaction(STORE_NAME, 'readonly');
+                                    const store = tx.objectStore(STORE_NAME);
+                                    const req = store.get(kind);
+                                    req.onsuccess = function () {
+                                        resolve(typeof req.result === 'string' ? req.result : '');
+                                    };
+                                    req.onerror = function () {
+                                        resolve('');
+                                    };
+                                } catch (_) {
+                                    resolve('');
+                                }
+                            });
+                        }).catch(function () { return ''; });
+                    },
+                    remove: function (kind) {
+                        openDb().then(function (db) {
+                            if (!db) return;
+                            try {
+                                const tx = db.transaction(STORE_NAME, 'readwrite');
+                                tx.objectStore(STORE_NAME).delete(kind);
+                            } catch (_) {}
+                        }).catch(function () {});
+                    }
+                };
+            })();
+
+            const memoryMediaCache = {};
+
+            function isOfflineMode() {
+                return typeof navigator !== 'undefined' && navigator.onLine === false;
+            }
+
+            // Регистрация Service Worker через Blob URL для автономного запуска без сети
+            function registerOfflineServiceWorker() {
+                if (typeof navigator === 'undefined' || !('serviceWorker' in navigator) || typeof Blob === 'undefined' || typeof URL === 'undefined') {
+                    return;
+                }
+                if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') {
+                    return;
+                }
+                try {
+                    const swCode = [
+                        "const CACHE_NAME = 'holiday-card-offline-v1';",
+                        "self.addEventListener('install', function (event) {",
+                        "  event.waitUntil(",
+                        "    caches.open(CACHE_NAME).then(function (cache) {",
+                        "      return cache.addAll([self.registration.scope]).catch(function () {});",
+                        "    }).then(function () { return self.skipWaiting(); })",
+                        "  );",
+                        "});",
+                        "self.addEventListener('activate', function (event) {",
+                        "  event.waitUntil(",
+                        "    caches.keys().then(function (keys) {",
+                        "      return Promise.all(keys.map(function (k) { return k !== CACHE_NAME ? caches.delete(k) : Promise.resolve(); }));",
+                        "    }).then(function () { return self.clients.claim(); })",
+                        "  );",
+                        "});",
+                        "self.addEventListener('fetch', function (event) {",
+                        "  if (!event.request || event.request.method !== 'GET') return;",
+                        "  const urlStr = event.request.url || '';",
+                        "  if (urlStr.indexOf('api.telegram.org') !== -1 || urlStr.indexOf('worldtimeapi.org') !== -1) return;",
+                        "  event.respondWith(",
+                        "    caches.match(event.request).then(function (cached) {",
+                        "      if (cached) {",
+                        "        fetch(event.request).then(function (fresh) {",
+                        "          if (fresh && fresh.ok && fresh.type !== 'opaque') {",
+                        "            caches.open(CACHE_NAME).then(function (c) { c.put(event.request, fresh.clone()); }).catch(function () {});",
+                        "          }",
+                        "        }).catch(function () {});",
+                        "        return cached;",
+                        "      }",
+                        "      return fetch(event.request).then(function (networkRes) {",
+                        "        if (networkRes && networkRes.ok && networkRes.type !== 'opaque') {",
+                        "          const clone = networkRes.clone();",
+                        "          caches.open(CACHE_NAME).then(function (c) { c.put(event.request, clone); }).catch(function () {});",
+                        "        }",
+                        "        return networkRes;",
+                        "      }).catch(function () {",
+                        "        if (event.request.mode === 'navigate') {",
+                        "          return caches.match(self.registration.scope);",
+                        "        }",
+                        "        return new Response('', { status: 503, statusText: 'Offline' });",
+                        "      });",
+                        "    })",
+                        "  );",
+                        "});"
+                    ].join('\n');
+
+                    const blob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(blob);
+                    navigator.serviceWorker.register(swUrl).then(function () {
+                        setTimeout(function () {
+                            try { URL.revokeObjectURL(swUrl); } catch (_) {}
+                        }, 10000);
+                    }).catch(function () {
+                        try { URL.revokeObjectURL(swUrl); } catch (_) {}
+                    });
+                } catch (_) {}
+            }
+
+            // Локальное сохранение медиа (фона, аудио, видео) в Data URL + IndexedDB + CacheStorage для работы с/без VPN и без сети
+            function cacheRemoteMediaAsDataUrl(sourceUrl, kind) {
+                if (!sourceUrl) return;
+                memoryMediaCache[kind] = sourceUrl;
+                idbMediaStore.save(kind, sourceUrl);
+
+                if (typeof caches !== 'undefined' && typeof Request === 'function') {
+                    try {
+                        caches.open('holiday-media-assets-v1').then(function (cache) {
+                            cache.put(new Request('https://holiday-card.local/media/' + kind), new Response(sourceUrl)).catch(function () {});
+                        }).catch(function () {});
+                    } catch (_) {}
+                }
+
+                if (isOfflineMode() || sourceUrl.indexOf('data:') === 0) return;
+
+                fetchWithTimeout(sourceUrl, { cache: 'force-cache' }, 10000)
+                    .then(function (resp) {
+                        if (!resp || !resp.ok) return null;
+                        return resp.blob();
+                    })
+                    .then(function (blob) {
+                        if (!blob || blob.size > 12000000 || typeof FileReader !== 'function') return;
+                        const reader = new FileReader();
+                        reader.onload = function () {
+                            const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+                            if (!dataUrl || dataUrl.indexOf('data:') !== 0) return;
+                            memoryMediaCache[kind] = dataUrl;
+                            idbMediaStore.save(kind, dataUrl);
+                            if (dataUrl.length <= 3200000) {
+                                try {
+                                    const raw = persistentStorage.getItem(BOT_SERVER_CONFIG.OFFLINE_MEDIA_CACHE_KEY);
+                                    const store = raw ? JSON.parse(raw) : {};
+                                    store[kind] = dataUrl;
+                                    persistentStorage.setItem(BOT_SERVER_CONFIG.OFFLINE_MEDIA_CACHE_KEY, JSON.stringify(store));
+                                } catch (_) {}
+                            }
+                        };
+                        reader.readAsDataURL(blob);
+                    })
+                    .catch(function () {});
+            }
+
+            function getOfflineCachedMediaUrl(kind) {
+                if (memoryMediaCache[kind]) return memoryMediaCache[kind];
+                try {
+                    const raw = persistentStorage.getItem(BOT_SERVER_CONFIG.OFFLINE_MEDIA_CACHE_KEY);
+                    const store = raw ? JSON.parse(raw) : {};
+                    if (store && typeof store[kind] === 'string' && store[kind]) {
+                        memoryMediaCache[kind] = store[kind];
+                        return store[kind];
+                    }
+                } catch (_) {}
+                return '';
+            }
+
+            async function getAnyStoredMediaUrl(kind) {
+                const syncCached = getOfflineCachedMediaUrl(kind);
+                if (syncCached) return syncCached;
+                const fromIdb = await idbMediaStore.load(kind);
+                if (fromIdb) {
+                    memoryMediaCache[kind] = fromIdb;
+                    return fromIdb;
+                }
+                if (typeof caches !== 'undefined') {
+                    try {
+                        const cache = await caches.open('holiday-media-assets-v1');
+                        const match = await cache.match('https://holiday-card.local/media/' + kind);
+                        if (match) {
+                            const txt = await match.text();
+                            if (txt) {
+                                memoryMediaCache[kind] = txt;
+                                return txt;
+                            }
+                        }
+                    } catch (_) {}
+                }
+                return '';
+            }
+
+            const canvas = document.getElementById('cinema-canvas');
+            const ctx = canvas && typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
+            const greetingCard = document.getElementById('greeting-card');
+            const glassSheet = document.getElementById('ios-glass-card');
+            const headlineEl = document.getElementById('greeting-headline');
+            const bodyEl = document.getElementById('greeting-body');
+            const signatureEl = document.getElementById('greeting-signature');
+            const countdownBadgeEl = document.getElementById('holiday-countdown-badge');
+            const watchHolidayBtn = document.getElementById('watch-holiday-btn');
+            const holidayRibbonBanner = document.getElementById('holiday-ribbon-banner');
+            const holidayRibbonIcon = document.getElementById('holiday-ribbon-icon');
+            const holidayRibbonLabel = document.getElementById('holiday-ribbon-label');
+            const cardTopProp = document.getElementById('card-top-prop');
+            const waitingCountdownView = document.getElementById('waiting-countdown-view');
+            const celebrationGreetingView = document.getElementById('celebration-greeting-view');
+            const waitingHolidayTitle = document.getElementById('waiting-holiday-title');
+            const waitingHolidaySubtext = document.getElementById('waiting-holiday-subtext');
+            const waitingDateBar = document.getElementById('waiting-date-bar');
+            const cdDaysEl = document.getElementById('cd-days');
+            const cdDaysLabelEl = document.getElementById('cd-days-label');
+            const cdHoursEl = document.getElementById('cd-hours');
+            const cdMinutesEl = document.getElementById('cd-minutes');
+            const cdSecondsEl = document.getElementById('cd-seconds');
+            const garlandBulbs = Array.prototype.slice.call(document.querySelectorAll('.garland-bulb'));
+            const cornerAccents = Array.prototype.slice.call(document.querySelectorAll('.glass-corner-accent'));
+
+            const toastMessageEl = document.getElementById('toast-message');
+
+            const musicBotBtn = document.getElementById('music-bot-btn');
+            const musicBotLabel = document.getElementById('music-bot-label');
+            const shareHolidayBtn = document.getElementById('share-holiday-btn');
+            const shareHolidayBtnWaiting = document.getElementById('share-holiday-btn-waiting');
+            const holidayVideoOverlay = document.getElementById('holiday-video-overlay');
+            const holidayVideoPlayer = document.getElementById('holiday-video-player');
+            const holidayVideoStatusNote = document.getElementById('holiday-video-status-note');
+            const closeVideoBtn = document.getElementById('close-video-btn');
+            const likeVideoBtn = document.getElementById('like-video-btn');
+            const likeVideoIcon = document.getElementById('like-video-icon');
+            const likeVideoLabel = document.getElementById('like-video-label');
+
+            let isPlaying = false;
+            let startTime = 0;
+            let greetingShown = false;
+            let activeHolidayObj = null;
+            let lastModeKey = '';
+            let clockTimer = null;
+            let videoMonitorTimer = null;
+            let greetingCursor = 0;
+            let toastTimer = null;
+
+            // Переменные плавного параллакса, наклона и перетаскивания сцены/плашек
+            let targetTiltX = 0;
+            let targetTiltY = 0;
+            let currentTiltX = 0;
+            let currentTiltY = 0;
+
+            let manualBgOffsetX = 0;
+            let manualBgOffsetY = 0;
+            let currentBgOffsetX = 0;
+            let currentBgOffsetY = 0;
+
+            let manualPlaqueOffsetX = 0;
+            let manualPlaqueOffsetY = 0;
+            let currentPlaqueOffsetX = 0;
+            let currentPlaqueOffsetY = 0;
+
+            let isDraggingScene = false;
+            let dragStartX = 0;
+            let dragStartY = 0;
+            let dragOriginBgX = 0;
+            let dragOriginBgY = 0;
+            let dragOriginPlaqueX = 0;
+            let dragOriginPlaqueY = 0;
+
+            function clampOffset(val, limit) {
+                return Math.max(-limit, Math.min(limit, val));
+            }
+
+            // Вспомогательная функция fetch с таймаутом и совместимостью со старыми браузерами
+            async function fetchWithTimeout(url, options, timeoutMs) {
+                const opts = Object.assign({}, options || {});
+                const limit = timeoutMs || 7000;
+                if (typeof AbortController === 'function') {
+                    const controller = new AbortController();
+                    opts.signal = controller.signal;
+                    const timer = setTimeout(function () {
+                        try { controller.abort(); } catch (_) {}
+                    }, limit);
+                    try {
+                        return await fetch(url, opts);
+                    } finally {
+                        clearTimeout(timer);
+                    }
+                }
+                return new Promise(function (resolve, reject) {
+                    let settled = false;
+                    const timer = setTimeout(function () {
+                        if (!settled) {
+                            settled = true;
+                            reject(new Error('Timeout'));
+                        }
+                    }, limit);
+                    fetch(url, opts).then(function (res) {
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timer);
+                            resolve(res);
+                        }
+                    }).catch(function (err) {
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timer);
+                            reject(err);
+                        }
+                    });
+                });
+            }
+
+            function showToast(msg) {
+                if (!toastMessageEl || !msg) return;
+                toastMessageEl.textContent = msg;
+                toastMessageEl.classList.add('is-visible');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toastMessageEl.classList.remove('is-visible');
+                }, 2600);
+            }
+
+            // Синхронизация реального мирового времени (UTC) с безопасным офлайн-резервом
+            let serverClockOffsetMs = 0;
+            let isSyncingWorldTime = false;
+
+            function getAccurateWorldNow() {
+                return new Date(Date.now() + serverClockOffsetMs);
+            }
+
+            async function syncWorldClock() {
+                if (isSyncingWorldTime || isOfflineMode()) return;
+                isSyncingWorldTime = true;
+                try {
+                    const reqStart = performance.now();
+                    const res = await fetchWithTimeout('https://worldtimeapi.org/api/timezone/Etc/UTC', { cache: 'no-store' }, 3500);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const reqEnd = performance.now();
+                        const rttHalf = (reqEnd - reqStart) * 0.5;
+                        const serverUtcMs = typeof data.unixtime === 'number'
+                            ? data.unixtime * 1000 + rttHalf
+                            : Date.parse(data.utc_datetime || '') + rttHalf;
+                        if (!isNaN(serverUtcMs) && serverUtcMs > 0) {
+                            serverClockOffsetMs = serverUtcMs - Date.now();
+                        }
+                    }
+                } catch (_) {
+                    try {
+                        const headStart = performance.now();
+                        const headRes = await fetchWithTimeout(window.location.href, { method: 'HEAD', cache: 'no-store' }, 3000);
+                        const dateHeader = headRes && headRes.headers ? headRes.headers.get('date') : '';
+                        if (dateHeader) {
+                            const headerMs = Date.parse(dateHeader) + (performance.now() - headStart) * 0.5;
+                            if (!isNaN(headerMs) && headerMs > 0) {
+                                serverClockOffsetMs = headerMs - Date.now();
+                            }
+                        }
+                    } catch (_) {}
+                } finally {
+                    isSyncingWorldTime = false;
+                }
+            }
+
+            let cachedServerVideoUrl = '';
+            let cachedVideoUpdateId = 0;
+            let cachedVideoFileId = '';
+            let cachedServerAudioUrl = '';
+            let cachedAudioUpdateId = 0;
+            let cachedAudioFileId = '';
+            let cachedServerBgUrl = '';
+            let cachedBgUpdateId = 0;
+            let cachedBgFileId = '';
+            let customBgClearedByUser = false;
+            let customBgImageEl = null;
+
+            const starField = [];
+            for (let i = 0; i < 145; i++) {
+                const tempTint = i % 5 === 0 ? '186, 230, 253' : (i % 7 === 0 ? '254, 240, 138' : '255, 255, 255');
+                starField.push({
+                    x: Math.random(),
+                    y: Math.random() * 0.74,
+                    r: 0.45 + Math.random() * 1.75,
+                    depth: 0.18 + Math.random() * 0.82,
+                    speed: 1.0 + Math.random() * 2.6,
+                    phase: Math.random() * Math.PI * 2,
+                    tint: tempTint,
+                    flare: i % 14 === 0
+                });
+            }
+
+            const snowFlakes = [];
+            for (let s = 0; s < 130; s++) {
+                const layer = s < 45 ? 0 : (s < 95 ? 1 : 2);
+                snowFlakes.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    r: layer === 0 ? (0.7 + Math.random() * 0.9) : (layer === 1 ? (1.3 + Math.random() * 1.3) : (2.2 + Math.random() * 1.6)),
+                    vy: layer === 0 ? (0.02 + Math.random() * 0.025) : (layer === 1 ? (0.042 + Math.random() * 0.04) : (0.07 + Math.random() * 0.055)),
+                    drift: (Math.random() - 0.5) * (0.015 + layer * 0.012),
+                    sway: 0.8 + Math.random() * 1.7,
+                    phase: Math.random() * Math.PI * 2,
+                    alpha: layer === 0 ? (0.22 + Math.random() * 0.25) : (layer === 1 ? (0.4 + Math.random() * 0.35) : (0.62 + Math.random() * 0.32)),
+                    depth: 0.2 + layer * 0.35
+                });
+            }
+
+            const shootingStars = [];
+            let nextCometTime = 2.2;
+            const burstSparks = [];
+
+            function triggerHaptic(type) {
+                try {
+                    const hf = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback;
+                    if (!hf) return;
+                    if (type === 'success' && hf.notificationOccurred) hf.notificationOccurred('success');
+                    else if (hf.impactOccurred) hf.impactOccurred(type || 'light');
+                } catch (_) {}
+            }
+
+            function spawnHolidayBurst(x, y) {
+                const colors = ['253, 224, 71', '110, 231, 183', '244, 114, 182', '125, 211, 252', '255, 255, 255'];
+                for (let i = 0; i < 24; i++) {
+                    const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.25;
+                    const speed = 1.6 + Math.random() * 3.8;
+                    burstSparks.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        size: 1.4 + Math.random() * 2.2,
+                        life: 1.0,
+                        decay: 0.018 + Math.random() * 0.014,
+                        color: colors[i % colors.length]
+                    });
+                }
+            }
+
+            // Управление пользовательским фоном из Telegram-бота с кросс-браузерным кешированием
+            function applyCustomBackgroundUrl(url, meta) {
+                if (!url) return;
+                customBgClearedByUser = false;
+                cachedServerBgUrl = url;
+                if (url.indexOf('data:') !== 0) {
+                    cacheRemoteMediaAsDataUrl(url, 'bg');
+                } else {
+                    memoryMediaCache.bg = url;
+                    idbMediaStore.save('bg', url);
+                }
+
+                const img = new Image();
+                if (url.indexOf('data:') !== 0 && url.indexOf('blob:') !== 0) {
+                    img.crossOrigin = 'anonymous';
+                }
+                img.onload = function () {
+                    customBgImageEl = img;
+                    try {
+                        const persistPayload = {
+                            url: url.indexOf('data:') === 0 && url.length > 2800000 ? 'idb://bg' : url,
+                            fileId: (meta && meta.fileId) || cachedBgFileId || '',
+                            updateId: (meta && meta.updateId) || cachedBgUpdateId || 0
+                        };
+                        persistentStorage.setItem(BOT_SERVER_CONFIG.BG_PERSIST_KEY, JSON.stringify(persistPayload));
+                        persistentStorage.removeItem(BOT_SERVER_CONFIG.BG_CLEARED_KEY);
+                    } catch (_) {}
+                    if (typeof renderScene === 'function') {
+                        renderScene(isPlaying && startTime ? (performance.now() - startTime) / 1000 : 0);
+                    }
+                };
+                img.onerror = function () {
+                    const offlineBg = getOfflineCachedMediaUrl('bg');
+                    if (offlineBg && url !== offlineBg) {
+                        const fallbackImg = new Image();
+                        fallbackImg.onload = function () {
+                            customBgImageEl = fallbackImg;
+                            if (typeof renderScene === 'function') {
+                                renderScene(isPlaying && startTime ? (performance.now() - startTime) / 1000 : 0);
+                            }
+                        };
+                        fallbackImg.src = offlineBg;
+                    } else if (url.indexOf('data:') !== 0) {
+                        const noCorsImg = new Image();
+                        noCorsImg.onload = function () {
+                            customBgImageEl = noCorsImg;
+                        };
+                        noCorsImg.src = url;
+                    }
+                };
+                img.src = url;
+            }
+
+            function removeCustomBackground(notify) {
+                customBgClearedByUser = true;
+                customBgImageEl = null;
+                cachedServerBgUrl = '';
+                cachedBgFileId = '';
+                delete memoryMediaCache.bg;
+                idbMediaStore.remove('bg');
+                try {
+                    persistentStorage.removeItem(BOT_SERVER_CONFIG.BG_PERSIST_KEY);
+                    persistentStorage.setItem(BOT_SERVER_CONFIG.BG_CLEARED_KEY, '1');
+                    const raw = persistentStorage.getItem(BOT_SERVER_CONFIG.OFFLINE_MEDIA_CACHE_KEY);
+                    if (raw) {
+                        const store = JSON.parse(raw);
+                        if (store && store.bg) {
+                            delete store.bg;
+                            persistentStorage.setItem(BOT_SERVER_CONFIG.OFFLINE_MEDIA_CACHE_KEY, JSON.stringify(store));
+                        }
+                    }
+                } catch (_) {}
+                if (notify) showToast('Фон удалён');
+            }
+
+            try {
+                customBgClearedByUser = persistentStorage.getItem(BOT_SERVER_CONFIG.BG_CLEARED_KEY) === '1';
+                if (!customBgClearedByUser) {
+                    const savedBg = JSON.parse(persistentStorage.getItem(BOT_SERVER_CONFIG.BG_PERSIST_KEY) || 'null');
+                    const offlineBgUrl = getOfflineCachedMediaUrl('bg');
+                    if (savedBg && savedBg.url && savedBg.url !== 'idb://bg') {
+                        cachedBgFileId = savedBg.fileId || '';
+                        cachedBgUpdateId = Number(savedBg.updateId || 0);
+                        applyCustomBackgroundUrl(isOfflineMode() && offlineBgUrl ? offlineBgUrl : savedBg.url, savedBg);
+                    } else if (offlineBgUrl) {
+                        applyCustomBackgroundUrl(offlineBgUrl, savedBg || {});
+                    } else {
+                        getAnyStoredMediaUrl('bg').then(function (idbBg) {
+                            if (idbBg && !customBgClearedByUser && !customBgImageEl) {
+                                applyCustomBackgroundUrl(idbBg, savedBg || {});
+                            }
+                        }).catch(function () {});
+                    }
+                }
+            } catch (_) {}
+
+            // Отрисовка загруженного через бота фона плотно на первом плане сцены
+            function drawCustomBackgroundLayer(w, h, parallaxX, parallaxY) {
+                if (!ctx || !customBgImageEl || customBgClearedByUser) return;
+                const iw = customBgImageEl.naturalWidth || customBgImageEl.width || 0;
+                const ih = customBgImageEl.naturalHeight || customBgImageEl.height || 0;
+                if (!iw || !ih) return;
+
+                try {
+                    ctx.save();
+                    const overscan = 1.08;
+                    const scale = Math.max((w * overscan) / iw, (h * overscan) / ih);
+                    const drawW = iw * scale;
+                    const drawH = ih * scale;
+                    const drawX = (w - drawW) * 0.5 + parallaxX * 0.14;
+                    const drawY = (h - drawH) * 0.5 + parallaxY * 0.14;
+
+                    ctx.globalAlpha = 0.96;
+                    ctx.drawImage(customBgImageEl, drawX, drawY, drawW, drawH);
+
+                    ctx.globalAlpha = 1;
+                    const softVeil = ctx.createLinearGradient(0, 0, 0, h);
+                    softVeil.addColorStop(0, 'rgba(3, 7, 22, 0.22)');
+                    softVeil.addColorStop(0.5, 'rgba(3, 7, 22, 0.12)');
+                    softVeil.addColorStop(1, 'rgba(3, 7, 22, 0.28)');
+                    ctx.fillStyle = softVeil;
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.restore();
+                } catch (_) {}
+            }
+
+            // Встроенная праздничная мелодия (Web Audio API) и аудиоплеер бота
+            let isSyncingMedia = false;
+            let isAudioPlaying = false;
+            let isSynthMusicActive = false;
+            let synthAudioCtx = null;
+            let synthIntervalTimer = null;
+            let synthStepIndex = 0;
+
+            const HOLIDAY_MELODY_NOTES = [
+                { freq: 659.25, dur: 0.26 }, { freq: 659.25, dur: 0.26 }, { freq: 659.25, dur: 0.52 },
+                { freq: 659.25, dur: 0.26 }, { freq: 659.25, dur: 0.26 }, { freq: 659.25, dur: 0.52 },
+                { freq: 659.25, dur: 0.26 }, { freq: 783.99, dur: 0.26 }, { freq: 523.25, dur: 0.32 },
+                { freq: 587.33, dur: 0.22 }, { freq: 659.25, dur: 0.75 }, { freq: 698.46, dur: 0.26 },
+                { freq: 698.46, dur: 0.26 }, { freq: 698.46, dur: 0.26 }, { freq: 698.46, dur: 0.26 },
+                { freq: 698.46, dur: 0.26 }, { freq: 659.25, dur: 0.26 }, { freq: 659.25, dur: 0.26 },
+                { freq: 659.25, dur: 0.26 }, { freq: 783.99, dur: 0.26 }, { freq: 783.99, dur: 0.26 },
+                { freq: 698.46, dur: 0.26 }, { freq: 587.33, dur: 0.26 }, { freq: 523.25, dur: 0.85 }
+            ];
+
+            function playSynthStep() {
+                if (!isSynthMusicActive) return;
+                try {
+                    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextCtor) return;
+                    if (!synthAudioCtx) synthAudioCtx = new AudioContextCtor();
+                    if (synthAudioCtx.state === 'suspended') synthAudioCtx.resume().catch(function () {});
+
+                    const note = HOLIDAY_MELODY_NOTES[synthStepIndex % HOLIDAY_MELODY_NOTES.length];
+                    synthStepIndex += 1;
+                    const now = synthAudioCtx.currentTime;
+                    const osc = synthAudioCtx.createOscillator();
+                    const gain = synthAudioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(note.freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.085, now + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.12, note.dur * 0.92));
+                    osc.connect(gain);
+                    gain.connect(synthAudioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + note.dur);
+                } catch (_) {}
+            }
+
+            function startBuiltInHolidayMusic() {
+                if (isSynthMusicActive) return;
+                isSynthMusicActive = true;
+                playSynthStep();
+                if (synthIntervalTimer) clearInterval(synthIntervalTimer);
+                synthIntervalTimer = setInterval(function () {
+                    if (isSynthMusicActive) playSynthStep();
+                }, 310);
+            }
+
+            function stopBuiltInHolidayMusic() {
+                isSynthMusicActive = false;
+                synthStepIndex = 0;
+                if (synthIntervalTimer) {
+                    clearInterval(synthIntervalTimer);
+                    synthIntervalTimer = null;
+                }
+            }
+
+            const botAudioPlayer = new Audio();
+            botAudioPlayer.preload = 'auto';
+            botAudioPlayer.loop = true;
+            botAudioPlayer.setAttribute('playsinline', '');
+            botAudioPlayer.setAttribute('webkit-playsinline', '');
+            botAudioPlayer.addEventListener('error', function () {
+                if (isAudioPlaying) startBuiltInHolidayMusic();
+            });
+            botAudioPlayer.addEventListener('playing', function () {
+                if (isAudioPlaying) {
+                    stopBuiltInHolidayMusic();
+                    if (musicBotBtn) musicBotBtn.classList.add('is-playing');
+                    if (musicBotLabel) musicBotLabel.textContent = 'Играет';
+                }
+            });
+
+            // Календарь праздников и обратный отсчёт в реальном времени
+            function getOrthodoxEaster(year) {
+                const a = year % 4;
+                const b = year % 7;
+                const c = year % 19;
+                const d = (19 * c + 15) % 30;
+                const e = (2 * a + 4 * b - d + 34) % 7;
+                const month = Math.floor((d + e + 114) / 31);
+                const day = ((d + e + 114) % 31) + 1;
+                const date = new Date(Date.UTC(year, month - 1, day));
+                date.setUTCDate(date.getUTCDate() + 13);
+                return { month: date.getUTCMonth() + 1, day: date.getUTCDate() };
+            }
+
+            function getHolidaysForYear(year) {
+                const easter = getOrthodoxEaster(year);
+                return [
+                    { month: 1, day: 1, name: 'Новый год', title: 'С НОВЫМ ГОДОМ!', greeting: 'Пусть бой курантов откроет главу самых счастливых событий, в доме пахнет хвоей и мандаринами, а каждое желание непременно сбудется!', badge: '1 января • Новый год' },
+                    { month: 1, day: 7, name: 'Рождество Христово', title: 'С РОЖДЕСТВОМ!', greeting: 'Пусть рождественская звезда осветит путь к гармонии, наполнит сердце тихой радостью, верой в добро и душевным покоем!', badge: '7 января • Рождество Христово' },
+                    { month: 1, day: 25, name: 'Татьянин день', title: 'С ТАТЬЯНИНЫМ ДНЁМ!', greeting: 'Пусть в жизни всегда будет место ярким открытиям, лёгким экзаменам судьбы, тёплой дружбе и вдохновению!', badge: '25 января • Татьянин день' },
+                    { month: 2, day: 14, name: 'День всех влюблённых', title: 'С ДНЁМ ВЛЮБЛЁННЫХ!', greeting: 'Пусть сердце бьётся в унисон со счастьем, каждый взгляд дарит тепло, а рядом всегда будет тот, с кем хочется разделить весь мир!', badge: '14 февраля • День влюблённых' },
+                    { month: 2, day: 23, name: 'День защитника Отечества', title: 'С 23 ФЕВРАЛЯ!', greeting: 'Пусть сила духа, надёжность и верность своему слову всегда помогают достигать намеченных высот!', badge: '23 февраля • День защитника Отечества' },
+                    { month: 3, day: 8, name: 'Международный женский день', title: 'С 8 МАРТА!', greeting: 'Пусть весна расцветёт в душе нежными цветами, каждый день приносит комплименты, улыбки и исполнение желаний!', badge: '8 марта • Международный женский день' },
+                    { month: 4, day: 12, name: 'День космонавтики', title: 'С ДНЁМ КОСМОНАВТИКИ!', greeting: 'Пусть горизонты будут бескрайними, мечты — высокими, как звёздное небо, а каждый старт приводит к блестящему результату!', badge: '12 апреля • День космонавтики' },
+                    { month: 4, day: easter.day, name: 'Светлая Пасха', title: 'СО СВЕТЛОЙ ПАСХОЙ!', greeting: 'Пусть светлый праздник наполнит дом миром, душевным теплом, взаимопониманием и добрыми вестями!', badge: easter.day + ' апреля • Светлая Пасха' },
+                    { month: 5, day: 1, name: 'Празник Весны и Труда', title: 'С ПРАЗДНИКОМ ВЕСНЫ И ТРУДА!', greeting: 'Пусть начатые дела складываются легко и красиво, а майское солнце согревает каждый день!', badge: '1 мая • Празник Весны и Труда' },
+                    { month: 5, day: 9, name: 'День Победы', title: 'С ДНЁМ ПОБЕДЫ!', greeting: 'Пусть над головой всегда будет ясное мирное небо, в памяти живёт великая благодарность, а в каждом доме царят мир и согласие!', badge: '9 мая • День Победы' },
+                    { month: 6, day: 1, name: 'День защиты детей', title: 'С ДНЁМ ЗАЩИТЫ ДЕТЕЙ!', greeting: 'Пусть детство будет звонким и полным чудес, а каждый день приносит повод для искренней улыбки!', badge: '1 июня • День защиты детей' },
+                    { month: 6, day: 12, name: 'День России', title: 'С ДНЁМ РОССИИ!', greeting: 'Пусть родная земля вдохновляет на добрые дела, приносит процветание и уверенность в завтрашнем дне!', badge: '12 июня • День России' },
+                    { month: 7, day: 8, name: 'День семьи, любви и верности', title: 'С ДНЁМ СЕМЬИ И ВЕРНОСТИ!', greeting: 'Пусть в доме всегда звучит тёплый смех, а любовь с годами становится только крепче и глубже!', badge: '8 июля • День семьи, любви и верности' },
+                    { month: 9, day: 1, name: 'День знаний', title: 'С ДНЁМ ЗНАНИЙ!', greeting: 'Пусть новый учебный и жизненный этап откроет двери к интересным идеям и блестящим успехам!', badge: '1 сентября • День знаний' },
+                    { month: 10, day: 5, name: 'День учителя', title: 'С ДНЁМ УЧИТЕЛЯ!', greeting: 'Спасибо за терпение, мудрость и умение зажигать сердца! Пусть каждый день дарит здоровье и признательность!', badge: '5 октября • День учителя' },
+                    { month: 11, day: 4, name: 'День народного единства', title: 'С ДНЁМ НАРОДНОГО ЕДИНСТВА!', greeting: 'Пусть общие добрые устремления объединяют людей и приносят взаимное уважение и мир!', badge: '4 ноября • День народного единства' },
+                    { month: 11, day: 29, name: 'День матери', title: 'С ДНЁМ МАТЕРИ!', greeting: 'Пусть материнское сердце знает только радость и спокойствие, каждый день приносит нежность и заботу!', badge: '29 ноября • День матери' },
+                    { month: 12, day: 31, name: 'Канун Нового года', title: 'С НАСТУПАЮЩИМ НОВЫМ ГОДОМ!', greeting: 'Пусть последние часы уходящего года пройдут в атмосфере волшебного ожидания и предвкушения больших чудес!', badge: '31 декабря • Канун Нового года' }
+                ];
+            }
+
+            function evaluateRealTimeHoliday(now) {
+                const year = now.getUTCFullYear();
+                const holidays = getHolidaysForYear(year);
+                const todayStart = Date.UTC(year, now.getUTCMonth(), now.getUTCDate());
+                const nowMs = now.getTime();
+
+                for (let i = 0; i < holidays.length; i++) {
+                    const h = holidays[i];
+                    const hStart = Date.UTC(year, h.month - 1, h.day);
+                    const hEnd = hStart + 86400000;
+                    if (nowMs >= hStart && nowMs < hEnd) {
+                        return { holiday: h, targetDate: new Date(hEnd), isToday: true };
+                    }
+                }
+
+                for (let i = 0; i < holidays.length; i++) {
+                    const h = holidays[i];
+                    const hDateMs = Date.UTC(year, h.month - 1, h.day);
+                    if (hDateMs > todayStart) {
+                        return { holiday: h, targetDate: new Date(hDateMs), isToday: false };
+                    }
+                }
+
+                const nextYearHolidays = getHolidaysForYear(year + 1);
+                const firstNext = nextYearHolidays[0] || holidays[0];
+                return {
+                    holiday: firstNext,
+                    targetDate: new Date(Date.UTC(year + 1, firstNext.month - 1, firstNext.day)),
+                    isToday: false
+                };
+            }
+
+            function updateRealTimeState(forceNewText) {
+                const now = getAccurateWorldNow();
+                const resolved = evaluateRealTimeHoliday(now);
+                const h = resolved.holiday;
+                activeHolidayObj = h;
+
+                const nowSec = Math.floor(now.getTime() / 1000);
+                const targetSec = Math.floor(resolved.targetDate.getTime() / 1000);
+                const totalSeconds = Math.max(0, targetSec - nowSec);
+                const days = Math.floor(totalSeconds / 86400);
+                const hours = Math.floor((totalSeconds % 86400) / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const seconds = totalSeconds % 60;
+                const pad = function (n) { return n < 10 ? '0' + String(n) : String(n); };
+
+                if (cdDaysEl) cdDaysEl.textContent = days >= 100 ? String(days) : pad(days);
+                if (cdDaysLabelEl) {
+                    if (days % 10 === 1 && days % 100 !== 11) cdDaysLabelEl.textContent = 'ДЕНЬ';
+                    else if ([2, 3, 4].indexOf(days % 10) !== -1 && [12, 13, 14].indexOf(days % 100) === -1) cdDaysLabelEl.textContent = 'ДНЯ';
+                    else cdDaysLabelEl.textContent = 'ДНЕЙ';
+                }
+                if (cdHoursEl) cdHoursEl.textContent = pad(hours);
+                if (cdMinutesEl) cdMinutesEl.textContent = pad(minutes);
+                if (cdSecondsEl) cdSecondsEl.textContent = pad(seconds);
+
+                if (waitingCountdownView && celebrationGreetingView) {
+                    if (resolved.isToday) {
+                        waitingCountdownView.classList.add('hidden');
+                        celebrationGreetingView.classList.remove('hidden');
+                    } else {
+                        waitingCountdownView.classList.remove('hidden');
+                        celebrationGreetingView.classList.add('hidden');
+                    }
+                }
+
+                if (holidayRibbonLabel) holidayRibbonLabel.textContent = h.name;
+                if (waitingHolidayTitle) waitingHolidayTitle.textContent = String(h.name || '').toUpperCase();
+                if (waitingHolidaySubtext) {
+                    waitingHolidaySubtext.textContent = 'До праздника «' + h.name + '» осталось совсем немного. Наслаждайтесь северным сиянием и обратным отсчётом!';
+                }
+                if (waitingDateBar) waitingDateBar.textContent = String(h.badge || '').toUpperCase();
+
+                if (countdownBadgeEl) {
+                    if (resolved.isToday) {
+                        countdownBadgeEl.textContent = 'Праздник уже сегодня!';
+                    } else if (days > 0) {
+                        countdownBadgeEl.textContent = 'До праздника: ' + days + ' д. ' + pad(hours) + ':' + pad(minutes) + ':' + pad(seconds);
+                    } else {
+                        countdownBadgeEl.textContent = 'До праздника: ' + pad(hours) + ':' + pad(minutes) + ':' + pad(seconds);
+                    }
+                }
+
+                const modeKey = 'holiday-' + h.month + '-' + h.day + (resolved.isToday ? '-today' : '-upcoming');
+                if (lastModeKey !== modeKey || forceNewText) {
+                    lastModeKey = modeKey;
+                    if (headlineEl) headlineEl.textContent = h.title;
+                    if (bodyEl) bodyEl.textContent = h.greeting;
+                    if (signatureEl) signatureEl.textContent = h.badge;
+                }
+            }
+
+            // Детальная отрисовка ночной зимней сцены: северное сияние, луна, горы, ели и объёмный снегопад
+            function renderScene(elapsed) {
+                if (!ctx || !canvas) return;
+                const safeElapsed = Number.isFinite(elapsed) ? elapsed : 0;
+                const w = Math.max(1, window.innerWidth || 375);
+                const h = Math.max(1, window.innerHeight || 667);
+                const parallaxX = currentTiltX * 4.2 + currentBgOffsetX;
+                const parallaxY = currentTiltY * 3.2 + currentBgOffsetY;
+                const camX = parallaxX;
+                const camY = parallaxY;
+
+                // 1. Реалистичное ночное небо с плавным переходом от зенита к горизонту
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+                skyGrad.addColorStop(0, '#020614');
+                skyGrad.addColorStop(0.32, '#07142b');
+                skyGrad.addColorStop(0.64, '#0f2847');
+                skyGrad.addColorStop(0.84, '#163557');
+                skyGrad.addColorStop(1, '#081324');
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Атмосферное рассеивание света от луны и северного сияния в верхних слоях
+                const ambientAuroraGlow = ctx.createRadialGradient(w * 0.52 + camX * 0.15, h * 0.26 + camY * 0.15, 12, w * 0.5, h * 0.3, Math.max(w, h) * 0.72);
+                ambientAuroraGlow.addColorStop(0, 'rgba(52, 211, 153, 0.16)');
+                ambientAuroraGlow.addColorStop(0.45, 'rgba(56, 189, 248, 0.08)');
+                ambientAuroraGlow.addColorStop(1, 'rgba(2, 6, 23, 0)');
+                ctx.fillStyle = ambientAuroraGlow;
+                ctx.fillRect(0, 0, w, h);
+
+                // 2. Мерцающее звёздное поле разной звёздной величины
+                for (let i = 0; i < starField.length; i++) {
+                    const st = starField[i];
+                    const sx = (((st.x + (camX * 0.00035) * st.depth) % 1) + 1) % 1 * w;
+                    const sy = st.y * h + camY * st.depth * 0.45;
+                    const twinkle = 0.48 + 0.52 * Math.sin(safeElapsed * st.speed + st.phase);
+                    const alpha = twinkle * (0.35 + st.depth * 0.65);
+
+                    ctx.fillStyle = 'rgba(' + st.tint + ', ' + alpha.toFixed(3) + ')';
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (st.flare && twinkle > 0.78) {
+                        ctx.strokeStyle = 'rgba(' + st.tint + ', ' + (alpha * 0.55).toFixed(3) + ')';
+                        ctx.lineWidth = 0.8;
+                        const arm = st.r * 3.6;
+                        ctx.beginPath();
+                        ctx.moveTo(sx - arm, sy);
+                        ctx.lineTo(sx + arm, sy);
+                        ctx.moveTo(sx, sy - arm);
+                        ctx.lineTo(sx, sy + arm);
+                        ctx.stroke();
+                    }
+                }
+
+                // 3. Многослойные ленты северного сияния с мягкими световыми занавесами
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                const ribbons = [
+                    { baseY: h * 0.24, amp: h * 0.055, freq: 1.9, speed: 0.42, c1: 'rgba(16, 185, 129, 0.25)', c2: 'rgba(56, 189, 248, 0.09)', rayH: h * 0.23 },
+                    { baseY: h * 0.31, amp: h * 0.048, freq: 2.4, speed: -0.34, c1: 'rgba(52, 211, 153, 0.21)', c2: 'rgba(168, 85, 247, 0.09)', rayH: h * 0.20 },
+                    { baseY: h * 0.18, amp: h * 0.04, freq: 1.5, speed: 0.28, c1: 'rgba(45, 212, 191, 0.17)', c2: 'rgba(129, 140, 248, 0.07)', rayH: h * 0.17 }
+                ];
+                for (let rIdx = 0; rIdx < ribbons.length; rIdx++) {
+                    const rb = ribbons[rIdx];
+                    const step = Math.max(10, Math.floor(w / 52));
+                    for (let x = -step; x <= w + step; x += step) {
+                        const nx = (x + camX * 0.22) / Math.max(1, w);
+                        const wave =
+                            Math.sin(nx * Math.PI * rb.freq + safeElapsed * rb.speed + rIdx) * rb.amp +
+                            Math.cos(nx * Math.PI * (rb.freq * 1.7) - safeElapsed * rb.speed * 0.7) * (rb.amp * 0.45);
+                        const ry = rb.baseY + wave + camY * 0.22;
+                        const rayHeight = rb.rayH * (0.75 + 0.35 * Math.sin(nx * 9 + safeElapsed * 1.1 + rIdx));
+
+                        const rayGrad = ctx.createLinearGradient(x, ry + 18, x, ry - rayHeight);
+                        rayGrad.addColorStop(0, 'rgba(16, 185, 129, 0)');
+                        rayGrad.addColorStop(0.24, rb.c1);
+                        rayGrad.addColorStop(0.68, rb.c2);
+                        rayGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+
+                        ctx.fillStyle = rayGrad;
+                        ctx.fillRect(x - step * 0.7, ry - rayHeight, step * 1.45, rayHeight + 20);
+                    }
+                }
+                ctx.restore();
+
+                // 4. Реалистичная луна с атмосферным гало и лунными морями
+                const moonX = w * 0.79 + parallaxX * 0.16;
+                const moonY = h * 0.17 + camY * 0.16;
+                const moonR = Math.max(24, Math.min(w, h) * 0.05);
+
+                ctx.save();
+                const moonHalo = ctx.createRadialGradient(moonX, moonY, moonR * 0.5, moonX, moonY, moonR * 5.6);
+                moonHalo.addColorStop(0, 'rgba(248, 250, 252, 0.42)');
+                moonHalo.addColorStop(0.25, 'rgba(186, 230, 253, 0.18)');
+                moonHalo.addColorStop(0.6, 'rgba(56, 189, 248, 0.05)');
+                moonHalo.addColorStop(1, 'rgba(15, 23, 42, 0)');
+                ctx.fillStyle = moonHalo;
+                ctx.beginPath();
+                ctx.arc(moonX, moonY, moonR * 5.6, 0, Math.PI * 2);
+                ctx.fill();
+
+                const moonBody = ctx.createRadialGradient(moonX - moonR * 0.3, moonY - moonR * 0.3, moonR * 0.08, moonX, moonY, moonR);
+                moonBody.addColorStop(0, '#ffffff');
+                moonBody.addColorStop(0.65, '#f1f5f9');
+                moonBody.addColorStop(0.92, '#cbd5e1');
+                moonBody.addColorStop(1, '#94a3b8');
+                ctx.fillStyle = moonBody;
+                ctx.beginPath();
+                ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.fillStyle = 'rgba(100, 116, 139, 0.18)';
+                ctx.beginPath();
+                ctx.arc(moonX - moonR * 0.24, moonY - moonR * 0.12, moonR * 0.28, 0, Math.PI * 2);
+                ctx.arc(moonX + moonR * 0.22, moonY + moonR * 0.16, moonR * 0.22, 0, Math.PI * 2);
+                ctx.arc(moonX + moonR * 0.05, moonY - moonR * 0.34, moonR * 0.15, 0, Math.PI * 2);
+                ctx.arc(moonX - moonR * 0.12, moonY + moonR * 0.32, moonR * 0.16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // 5. Тонкие ночные облака, подсвеченные луной
+                for (let c = 0; c < 5; c++) {
+                    const cx = (((c * 0.24 + safeElapsed * 0.005 + camX * 0.00028) % 1.3) - 0.15) * w;
+                    const cy = h * (0.12 + (c % 3) * 0.07) + camY * 0.14;
+                    const cw = w * (0.26 + (c % 3) * 0.08);
+                    const ch = h * 0.03;
+                    const cloudGrad = ctx.createRadialGradient(cx, cy - ch * 0.25, 4, cx, cy, cw * 0.56);
+                    cloudGrad.addColorStop(0, 'rgba(226, 232, 240, 0.13)');
+                    cloudGrad.addColorStop(0.55, 'rgba(148, 163, 184, 0.05)');
+                    cloudGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+                    ctx.fillStyle = cloudGrad;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, cw * 0.56, ch, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 6. Падающие звёзды (кометы)
+                if (safeElapsed >= nextCometTime) {
+                    const startX = w * (0.15 + Math.random() * 0.72);
+                    const startY = h * (0.05 + Math.random() * 0.22);
+                    const angle = Math.PI * (0.75 + Math.random() * 0.1);
+                    const speed = 10 + Math.random() * 6;
+                    shootingStars.push({
+                        x: startX,
+                        y: startY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        length: 110 + Math.random() * 85,
+                        life: 1.0,
+                        decay: 0.018 + Math.random() * 0.01
+                    });
+                    nextCometTime = safeElapsed + 3.5 + Math.random() * 4.5;
+                }
+
+                for (let sIdx = shootingStars.length - 1; sIdx >= 0; sIdx--) {
+                    const star = shootingStars[sIdx];
+                    star.x += star.vx;
+                    star.y += star.vy;
+                    star.life -= star.decay;
+                    if (star.life <= 0) {
+                        shootingStars.splice(sIdx, 1);
+                        continue;
+                    }
+                    const mag = Math.hypot(star.vx, star.vy) || 1;
+                    const tailX = star.x - (star.vx / mag) * star.length;
+                    const tailY = star.y - (star.vy / mag) * star.length;
+                    const grad = ctx.createLinearGradient(star.x, star.y, tailX, tailY);
+                    grad.addColorStop(0, 'rgba(255, 255, 255, ' + star.life.toFixed(3) + ')');
+                    grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(star.x, star.y);
+                    ctx.lineTo(tailX, tailY);
+                    ctx.stroke();
+                }
+
+                // 7. Многоплановый горный хребет с воздушной перспективой и освещёнными луной снежными склонами
+                const horizonY = h * 0.67 + camY * 0.16;
+
+                const distantPeaks = [
+                    { x: -0.25, y: -0.04 },
+                    { x: -0.02, y: -0.17 },
+                    { x: 0.19, y: -0.11 },
+                    { x: 0.39, y: -0.22 },
+                    { x: 0.58, y: -0.13 },
+                    { x: 0.77, y: -0.24 },
+                    { x: 0.96, y: -0.12 },
+                    { x: 1.25, y: -0.18 }
+                ];
+                ctx.beginPath();
+                ctx.moveTo(-40, h);
+                for (let dp = 0; dp < distantPeaks.length; dp++) {
+                    ctx.lineTo(w * distantPeaks[dp].x + camX * 0.1, horizonY + h * distantPeaks[dp].y);
+                }
+                ctx.lineTo(w + 40, h);
+                ctx.closePath();
+                const distantGrad = ctx.createLinearGradient(0, horizonY - h * 0.24, 0, horizonY + h * 0.08);
+                distantGrad.addColorStop(0, '#1e3a5f');
+                distantGrad.addColorStop(1, '#0d1e38');
+                ctx.fillStyle = distantGrad;
+                ctx.fill();
+
+                const farPeaks = [
+                    { x: -0.25, y: 0.0 },
+                    { x: -0.06, y: -0.12 },
+                    { x: 0.14, y: -0.17 },
+                    { x: 0.31, y: -0.07 },
+                    { x: 0.49, y: -0.20 },
+                    { x: 0.67, y: -0.09 },
+                    { x: 0.85, y: -0.18 },
+                    { x: 1.04, y: -0.06 },
+                    { x: 1.25, y: -0.13 }
+                ];
+                ctx.beginPath();
+                ctx.moveTo(-40, h);
+                for (let p = 0; p < farPeaks.length; p++) {
+                    ctx.lineTo(w * farPeaks[p].x + camX * 0.18, horizonY + h * farPeaks[p].y);
+                }
+                ctx.lineTo(w + 40, h);
+                ctx.closePath();
+                const farMountainGrad = ctx.createLinearGradient(0, horizonY - h * 0.2, 0, h * 0.86);
+                farMountainGrad.addColorStop(0, '#162d4c');
+                farMountainGrad.addColorStop(0.5, '#0b1930');
+                farMountainGrad.addColorStop(1, '#050c1a');
+                ctx.fillStyle = farMountainGrad;
+                ctx.fill();
+
+                for (let p = 1; p < farPeaks.length - 1; p += 2) {
+                    const px = w * farPeaks[p].x + camX * 0.18;
+                    const py = horizonY + h * farPeaks[p].y;
+                    const rx = w * farPeaks[p + 1].x + camX * 0.18;
+                    const ry = horizonY + h * farPeaks[p + 1].y;
+                    const ridgeX = px + (rx - px) * 0.36;
+                    const ridgeY = py + (ry - py) * 0.58;
+
+                    ctx.fillStyle = 'rgba(224, 242, 254, 0.16)';
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(rx, ry);
+                    ctx.lineTo(ridgeX, ridgeY);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                ctx.strokeStyle = 'rgba(224, 242, 254, 0.32)';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                for (let p = 0; p < farPeaks.length; p++) {
+                    const px = w * farPeaks[p].x + camX * 0.18;
+                    const py = horizonY + h * farPeaks[p].y;
+                    if (p === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                const groundStartY = horizonY + h * 0.035;
+                const snowGround = ctx.createLinearGradient(0, groundStartY, 0, h);
+                snowGround.addColorStop(0, '#0f2340');
+                snowGround.addColorStop(0.35, '#132c4e');
+                snowGround.addColorStop(0.75, '#0b1b33');
+                snowGround.addColorStop(1, '#050d1c');
+                ctx.fillStyle = snowGround;
+                ctx.fillRect(0, groundStartY, w, h - groundStartY);
+
+                const snowMoonReflection = ctx.createRadialGradient(w * 0.76 + camX * 0.2, groundStartY + h * 0.1, 10, w * 0.74, groundStartY + h * 0.12, w * 0.52);
+                snowMoonReflection.addColorStop(0, 'rgba(186, 230, 253, 0.14)');
+                snowMoonReflection.addColorStop(0.55, 'rgba(56, 189, 248, 0.05)');
+                snowMoonReflection.addColorStop(1, 'rgba(15, 23, 42, 0)');
+                ctx.fillStyle = snowMoonReflection;
+                ctx.fillRect(0, groundStartY, w, h - groundStartY);
+
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.07)';
+                ctx.beginPath();
+                ctx.moveTo(0, groundStartY + h * 0.09);
+                ctx.bezierCurveTo(w * 0.32, groundStartY + h * 0.04, w * 0.65, groundStartY + h * 0.14, w, groundStartY + h * 0.07);
+                ctx.lineTo(w, h);
+                ctx.lineTo(0, h);
+                ctx.closePath();
+                ctx.fill();
+
+                // 8. Многослойный заснеженный хвойный лес (дальний и ближний план)
+                const treeCount = Math.max(20, Math.ceil(w / 38));
+                for (let t = 0; t < treeCount; t++) {
+                    const isBackRow = t % 2 === 0;
+                    const normX = (t + 0.35) / treeCount;
+                    const jitter = Math.sin(t * 43.12) * 0.016;
+                    const depthFactor = isBackRow ? 0.21 : 0.29;
+                    const tx = (normX + jitter) * w + camX * depthFactor;
+                    const scale = (isBackRow ? 0.58 : 0.82) + ((t * 37) % 10) * 0.042;
+                    const treeH = Math.min(h * 0.25, (56 + (t % 5) * 12) * scale);
+                    const treeW = treeH * 0.45;
+                    const ty = groundStartY + (isBackRow ? 4 : 15) + (t % 3) * 7 + camY * depthFactor;
+
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
+                    ctx.beginPath();
+                    ctx.ellipse(tx, ty + 2, treeW * 0.52, Math.max(2, treeW * 0.11), 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    for (let tier = 0; tier < 3; tier++) {
+                        const topY = ty - treeH * (1.0 - tier * 0.25);
+                        const botY = ty - treeH * (0.64 - tier * 0.25);
+                        const halfW = treeW * (0.3 + tier * 0.22);
+
+                        ctx.fillStyle = isBackRow
+                            ? (tier % 2 === 0 ? '#0c2338' : '#091b2c')
+                            : (tier % 2 === 0 ? '#071c2b' : '#051420');
+                        ctx.beginPath();
+                        ctx.moveTo(tx, topY);
+                        ctx.lineTo(tx + halfW, botY);
+                        ctx.lineTo(tx - halfW, botY);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.strokeStyle = isBackRow ? 'rgba(186, 230, 253, 0.22)' : 'rgba(224, 242, 254, 0.36)';
+                        ctx.lineWidth = isBackRow ? 0.85 : 1.1;
+                        ctx.beginPath();
+                        ctx.moveTo(tx - halfW * 0.74, botY - 1);
+                        ctx.lineTo(tx, topY + (botY - topY) * 0.36);
+                        ctx.lineTo(tx + halfW * 0.74, botY - 1);
+                        ctx.stroke();
+                    }
+
+                    if (!isBackRow && t % 9 === 3) {
+                        const flicker = 0.75 + 0.25 * Math.sin(safeElapsed * 3.0 + t);
+                        const glow = ctx.createRadialGradient(tx + treeW * 0.55, ty - treeH * 0.14, 1, tx + treeW * 0.55, ty - treeH * 0.14, 16);
+                        glow.addColorStop(0, 'rgba(253, 224, 71, ' + (0.85 * flicker).toFixed(2) + ')');
+                        glow.addColorStop(0.5, 'rgba(245, 158, 11, ' + (0.28 * flicker).toFixed(2) + ')');
+                        glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                        ctx.fillStyle = glow;
+                        ctx.beginPath();
+                        ctx.arc(tx + treeW * 0.55, ty - treeH * 0.14, 16, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.restore();
+                }
+
+                const mistGrad = ctx.createLinearGradient(0, groundStartY - 18, 0, groundStartY + h * 0.18);
+                mistGrad.addColorStop(0, 'rgba(15, 23, 42, 0)');
+                mistGrad.addColorStop(0.5, 'rgba(186, 230, 253, 0.12)');
+                mistGrad.addColorStop(1, 'rgba(7, 17, 34, 0)');
+                ctx.fillStyle = mistGrad;
+                ctx.fillRect(0, groundStartY - 18, w, h * 0.22);
+
+                // Загруженный фон из Telegram-бота выводится плотно на первом плане сцены
+                drawCustomBackgroundLayer(w, h, camX, camY);
+
+                // 9. Объёмный снегопад с мягким эффектом боке на переднем плане
+                for (let f = 0; f < snowFlakes.length; f++) {
+                    const fl = snowFlakes[f];
+                    const syNorm = (((fl.y + safeElapsed * fl.vy) % 1) + 1) % 1;
+                    const sxNorm = (((fl.x + safeElapsed * fl.drift + Math.sin(safeElapsed * fl.sway + fl.phase) * 0.022) % 1) + 1) % 1;
+                    const fx = sxNorm * w + camX * fl.depth * 0.35;
+                    const fy = syNorm * h + camY * fl.depth * 0.35;
+
+                    if (fl.r > 2.3) {
+                        const bokeh = ctx.createRadialGradient(fx, fy, 0.2, fx, fy, fl.r * 1.8);
+                        bokeh.addColorStop(0, 'rgba(255, 255, 255, ' + fl.alpha.toFixed(3) + ')');
+                        bokeh.addColorStop(0.6, 'rgba(224, 242, 254, ' + (fl.alpha * 0.45).toFixed(3) + ')');
+                        bokeh.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                        ctx.fillStyle = bokeh;
+                        ctx.beginPath();
+                        ctx.arc(fx, fy, fl.r * 1.8, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = 'rgba(255, 255, 255, ' + fl.alpha.toFixed(3) + ')';
+                        ctx.beginPath();
+                        ctx.arc(fx, fy, fl.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // 10. Искры при касании экрана
+                for (let b = burstSparks.length - 1; b >= 0; b--) {
+                    const sp = burstSparks[b];
+                    sp.x += sp.vx;
+                    sp.y += sp.vy;
+                    sp.vy += 0.06;
+                    sp.life -= sp.decay;
+                    if (sp.life <= 0) {
+                        burstSparks.splice(b, 1);
+                        continue;
+                    }
+                    ctx.fillStyle = 'rgba(' + sp.color + ', ' + sp.life.toFixed(3) + ')';
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 11. Мягкая атмосферная виньетка по краям экрана
+                const vignetteGrad = ctx.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.82);
+                vignetteGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                vignetteGrad.addColorStop(0.7, 'rgba(2, 6, 20, 0.18)');
+                vignetteGrad.addColorStop(1, 'rgba(1, 4, 14, 0.54)');
+                ctx.fillStyle = vignetteGrad;
+                ctx.fillRect(0, 0, w, h);
+            }
+
+            function resizeCanvas() {
+                if (!canvas || !ctx) return;
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = Math.max(1, window.innerWidth || 375);
+                const h = Math.max(1, window.innerHeight || 667);
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                canvas.style.width = w + 'px';
+                canvas.style.height = h + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                if (typeof renderScene === 'function') {
+                    renderScene(isPlaying && startTime ? (performance.now() - startTime) / 1000 : 0);
+                }
+            }
+
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            window.addEventListener('orientationchange', function () {
+                setTimeout(resizeCanvas, 120);
+            });
+
+            function handlePointerMoveCoords(clientX, clientY) {
+                const w = Math.max(1, window.innerWidth || 1);
+                const h = Math.max(1, window.innerHeight || 1);
+                targetTiltX = ((clientX / w) - 0.5) * 8;
+                targetTiltY = ((0.5 - (clientY / h))) * 6;
+
+                if (isDraggingScene) {
+                    const dx = clientX - dragStartX;
+                    const dy = clientY - dragStartY;
+                    manualBgOffsetX = clampOffset(dragOriginBgX + dx * 0.45, 80);
+                    manualBgOffsetY = clampOffset(dragOriginBgY + dy * 0.45, 60);
+                    manualPlaqueOffsetX = clampOffset(dragOriginPlaqueX + dx * 0.18, 20);
+                    manualPlaqueOffsetY = clampOffset(dragOriginPlaqueY + dy * 0.18, 16);
+                } else {
+                    manualBgOffsetX = clampOffset(((clientX / w) - 0.5) * -30, 80);
+                    manualBgOffsetY = clampOffset(((clientY / h) - 0.5) * -24, 60);
+                    manualPlaqueOffsetX = clampOffset(((clientX / w) - 0.5) * 10, 20);
+                    manualPlaqueOffsetY = clampOffset(((clientY / h) - 0.5) * 8, 16);
+                }
+            }
+
+            function handlePointerDownCoords(clientX, clientY) {
+                isDraggingScene = true;
+                dragStartX = clientX;
+                dragStartY = clientY;
+                dragOriginBgX = manualBgOffsetX;
+                dragOriginBgY = manualBgOffsetY;
+                dragOriginPlaqueX = manualPlaqueOffsetX;
+                dragOriginPlaqueY = manualPlaqueOffsetY;
+                spawnHolidayBurst(clientX, clientY);
+            }
+
+            if ('PointerEvent' in window) {
+                window.addEventListener('pointermove', function (e) {
+                    handlePointerMoveCoords(e.clientX, e.clientY);
+                }, { passive: true });
+                window.addEventListener('pointerdown', function (e) {
+                    handlePointerDownCoords(e.clientX, e.clientY);
+                }, { passive: true });
+                window.addEventListener('pointerup', function () { isDraggingScene = false; }, { passive: true });
+                window.addEventListener('pointercancel', function () { isDraggingScene = false; }, { passive: true });
+            } else {
+                window.addEventListener('mousemove', function (e) {
+                    handlePointerMoveCoords(e.clientX, e.clientY);
+                }, { passive: true });
+                window.addEventListener('mousedown', function (e) {
+                    handlePointerDownCoords(e.clientX, e.clientY);
+                }, { passive: true });
+                window.addEventListener('mouseup', function () { isDraggingScene = false; }, { passive: true });
+                window.addEventListener('touchstart', function (e) {
+                    if (e.touches && e.touches[0]) {
+                        handlePointerDownCoords(e.touches[0].clientX, e.touches[0].clientY);
+                    }
+                }, { passive: true });
+                window.addEventListener('touchmove', function (e) {
+                    if (e.touches && e.touches[0]) {
+                        handlePointerMoveCoords(e.touches[0].clientX, e.touches[0].clientY);
+                    }
+                }, { passive: true });
+                window.addEventListener('touchend', function () { isDraggingScene = false; }, { passive: true });
+            }
+
+            function animateLoop() {
+                if (!isPlaying) return;
+                const elapsed = (performance.now() - startTime) / 1000;
+                currentBgOffsetX += (manualBgOffsetX - currentBgOffsetX) * 0.08;
+                currentBgOffsetY += (manualBgOffsetY - currentBgOffsetY) * 0.08;
+                currentPlaqueOffsetX += (manualPlaqueOffsetX - currentPlaqueOffsetX) * 0.1;
+                currentPlaqueOffsetY += (manualPlaqueOffsetY - currentPlaqueOffsetY) * 0.1;
+                renderScene(elapsed);
+
+                if (!greetingShown && elapsed >= 0.12 && greetingCard) {
+                    greetingShown = true;
+                    greetingCard.classList.add('is-visible');
+                }
+
+                if (holidayRibbonBanner) {
+                    holidayRibbonBanner.style.setProperty('--plaque-drag-x', currentPlaqueOffsetX.toFixed(2) + 'px');
+                    holidayRibbonBanner.style.setProperty('--plaque-drag-y', currentPlaqueOffsetY.toFixed(2) + 'px');
+                }
+                if (signatureEl) {
+                    signatureEl.style.setProperty('--badge-drag-x', (-currentPlaqueOffsetX * 0.85).toFixed(2) + 'px');
+                    signatureEl.style.setProperty('--badge-drag-y', (-currentPlaqueOffsetY * 0.85).toFixed(2) + 'px');
+                }
+                if (countdownBadgeEl) {
+                    countdownBadgeEl.style.setProperty('--badge-drag-x', (-currentPlaqueOffsetX * 0.72).toFixed(2) + 'px');
+                    countdownBadgeEl.style.setProperty('--badge-drag-y', (-currentPlaqueOffsetY * 0.72).toFixed(2) + 'px');
+                }
+                if (musicBotBtn) {
+                    musicBotBtn.style.setProperty('--music-x', (currentPlaqueOffsetX * 0.7).toFixed(2) + 'px');
+                    musicBotBtn.style.setProperty('--music-y', (currentPlaqueOffsetY * 0.7).toFixed(2) + 'px');
+                }
+
+                if (glassSheet && greetingShown) {
+                    currentTiltX += (targetTiltX - currentTiltX) * 0.08;
+                    currentTiltY += (targetTiltY - currentTiltY) * 0.08;
+                    const floatY = Math.sin(elapsed * 1.35) * 4.5 + currentPlaqueOffsetY * 0.45;
+                    const floatX = currentPlaqueOffsetX * 0.45;
+                    const tiltZ = -7.5 - currentTiltX * 0.35 + Math.sin(elapsed * 0.95) * 2.4;
+                    glassSheet.style.transform = 'translate3d(' + floatX.toFixed(2) + 'px, ' + floatY.toFixed(2) + 'px, 0) rotate(' + tiltZ.toFixed(2) + 'deg)';
+                }
+
+                requestAnimationFrame(animateLoop);
+            }
+
+            // Работа с медиа из Telegram Bot API и встроенным аудиорезервом
+            function getServerCredentials() {
+                let stored = {};
+                try {
+                    stored = JSON.parse(persistentStorage.getItem(BOT_SERVER_CONFIG.STORAGE_KEY) || '{}');
+                } catch (_) {}
+                const params = new URLSearchParams(window.location.search);
+                return {
+                    token: (params.get('bot_token') || stored.token || BOT_SERVER_CONFIG.BOT_TOKEN || '').trim(),
+                    chatId: String(params.get('chat_id') || stored.chatId || BOT_SERVER_CONFIG.CHAT_ID || '').trim()
+                };
+            }
+
+            async function resolveTelegramFileUrl(token, fileId) {
+                if (!token || !fileId) return '';
+                try {
+                    const res = await fetchWithTimeout(
+                        'https://api.telegram.org/bot' + encodeURIComponent(token) + '/getFile?file_id=' + encodeURIComponent(fileId),
+                        { cache: 'no-store' },
+                        5500
+                    );
+                    if (!res.ok) return '';
+                    const data = await res.json();
+                    if (data.ok && data.result && data.result.file_path) {
+                        return 'https://api.telegram.org/file/bot' + encodeURIComponent(token) + '/' + data.result.file_path;
+                    }
+                } catch (_) {}
+                return '';
+            }
+
+            function extractMessagePayload(upd) {
+                if (!upd) return null;
+                return upd.message || upd.edited_message || upd.channel_post || upd.edited_channel_post || null;
+            }
+
+            function extractVideoMediaFromMessage(msg) {
+                if (!msg) return null;
+                if (msg.video && msg.video.file_id) return msg.video;
+                if (msg.video_note && msg.video_note.file_id) return msg.video_note;
+                if (msg.animation && msg.animation.file_id) return msg.animation;
+                if (msg.document && msg.document.file_id && msg.document.mime_type && msg.document.mime_type.indexOf('video/') === 0) return msg.document;
+                return null;
+            }
+
+            function extractAudioMediaFromMessage(msg) {
+                if (!msg) return null;
+                if (msg.audio && msg.audio.file_id) return msg.audio;
+                if (msg.voice && msg.voice.file_id) return msg.voice;
+                if (msg.document && msg.document.file_id) {
+                    const mime = (msg.document.mime_type || '').toLowerCase();
+                    const fileName = (msg.document.file_name || '').toLowerCase();
+                    if (mime.indexOf('audio/') === 0 || mime.indexOf('ogg') !== -1 || /\.(mp3|m4a|ogg|oga|wav|aac|flac|opus|wma)$/.test(fileName)) {
+                        return msg.document;
+                    }
+                }
+                return null;
+            }
+
+            function isDeleteBgCommandText(text) {
+                const cleaned = String(text || '').trim().toLowerCase().replace(/\s+/g, ' ');
+                if (!cleaned) return false;
+                return (
+                    /^\/(delbg|deletebg|removebg|clearbg|resetbg|убрать_фон|удалить_фон)(@\w+)?\b/.test(cleaned) ||
+                    /^(удали|удалить|убери|убрать|сбрось|сбросить)\s+фон\b/.test(cleaned)
+                );
+            }
+
+            function isSetBgCommandText(text) {
+                const cleaned = String(text || '').trim().toLowerCase().replace(/\s+/g, ' ');
+                if (!cleaned) return false;
+                if (isDeleteBgCommandText(cleaned)) return false;
+                return (
+                    /^фон([!.\s,]|$)/.test(cleaned) ||
+                    /^\/(bg|фон|setbg|wallpaper|обои)(@\w+)?\b/.test(cleaned) ||
+                    /\b(фон|поставь фон|загрузи фон|смени фон|добавь фон|новый фон)\b/.test(cleaned)
+                );
+            }
+
+            function extractBgImageFromMessage(msg) {
+                if (!msg) return null;
+                const caption = String(msg.caption || msg.text || '');
+                const replyCaption = msg.reply_to_message ? String(msg.reply_to_message.caption || msg.reply_to_message.text || '') : '';
+                const hasBgDirective = isSetBgCommandText(caption) || isSetBgCommandText(replyCaption);
+
+                if (Array.isArray(msg.photo) && msg.photo.length > 0 && hasBgDirective) {
+                    return msg.photo[msg.photo.length - 1];
+                }
+                if (msg.reply_to_message && Array.isArray(msg.reply_to_message.photo) && msg.reply_to_message.photo.length > 0 && isSetBgCommandText(caption)) {
+                    return msg.reply_to_message.photo[msg.reply_to_message.photo.length - 1];
+                }
+                if (msg.document && msg.document.file_id && hasBgDirective) {
+                    const mime = String(msg.document.mime_type || '').toLowerCase();
+                    const fname = String(msg.document.file_name || '').toLowerCase();
+                    if (mime.indexOf('image/') === 0 || /\.(jpg|jpeg|png|webp|heic|heif)$/.test(fname)) {
+                        return msg.document;
+                    }
+                }
+                return null;
+            }
+
+            function resetLikeButtonState() {
+                if (likeVideoBtn && likeVideoIcon && likeVideoLabel) {
+                    likeVideoBtn.classList.remove('is-liked');
+                    likeVideoIcon.setAttribute('fill', 'none');
+                    likeVideoLabel.textContent = 'Нравится';
+                }
+            }
+
+            // Автоматическая фоновая синхронизация с ботом (без ручного запуска или «пинания»)
+            async function fetchLatestVideoFromBotServer(forceRefresh) {
+                const offlineAudio = getOfflineCachedMediaUrl('audio');
+                const offlineVideo = getOfflineCachedMediaUrl('video');
+                const offlineBg = getOfflineCachedMediaUrl('bg');
+                if (!cachedServerAudioUrl && offlineAudio) cachedServerAudioUrl = offlineAudio;
+                if (!cachedServerVideoUrl && offlineVideo) cachedServerVideoUrl = offlineVideo;
+                if (!cachedServerBgUrl && offlineBg && !customBgClearedByUser) {
+                    cachedServerBgUrl = offlineBg;
+                    if (!customBgImageEl) applyCustomBackgroundUrl(offlineBg, {});
+                }
+
+                if (isOfflineMode()) return cachedServerVideoUrl;
+                if (isSyncingMedia && !forceRefresh) return cachedServerVideoUrl;
+                const creds = getServerCredentials();
+                if (!creds.token) return cachedServerVideoUrl;
+
+                isSyncingMedia = true;
+                try {
+                    const res = await fetchWithTimeout(
+                        'https://api.telegram.org/bot' + encodeURIComponent(creds.token) + '/getUpdates?limit=100&_t=' + Date.now(),
+                        { cache: 'no-store' },
+                        5500
+                    );
+                    if (!res.ok) return cachedServerVideoUrl;
+                    const data = await res.json();
+                    if (!data.ok || !Array.isArray(data.result)) return cachedServerVideoUrl;
+
+                    let latestVideoFileId = '';
+                    let latestVideoUpdateId = 0;
+                    let latestVideoTimestamp = -1;
+                    let latestAudioFileId = '';
+                    let latestAudioUpdateId = 0;
+                    let latestAudioTimestamp = -1;
+                    let latestAudioUniqueId = '';
+
+                    let latestBgAction = '';
+                    let latestBgFileId = '';
+                    let latestBgUpdateId = 0;
+                    let latestBgRankScore = -1;
+
+                    for (let i = 0; i < data.result.length; i++) {
+                        const upd = data.result[i];
+                        const msg = extractMessagePayload(upd);
+                        if (!msg) continue;
+
+                        const updId = Number(upd.update_id || (i + 1));
+                        const msgDate = Number(msg.date || (msg.reply_to_message && msg.reply_to_message.date) || 0);
+                        const rankScore = msgDate * 1000000000 + updId;
+
+                        const vMedia = extractVideoMediaFromMessage(msg) || extractVideoMediaFromMessage(msg.reply_to_message);
+                        if (vMedia && vMedia.file_id && rankScore >= latestVideoTimestamp) {
+                            latestVideoFileId = vMedia.file_id;
+                            latestVideoUpdateId = updId;
+                            latestVideoTimestamp = rankScore;
+                        }
+
+                        const aMedia = extractAudioMediaFromMessage(msg) || extractAudioMediaFromMessage(msg.reply_to_message);
+                        if (aMedia && aMedia.file_id && rankScore >= latestAudioTimestamp) {
+                            latestAudioFileId = aMedia.file_id;
+                            latestAudioUpdateId = updId;
+                            latestAudioTimestamp = rankScore;
+                            latestAudioUniqueId = String(aMedia.file_unique_id || aMedia.file_id);
+                        }
+
+                        const msgTextOrCaption = String(msg.text || msg.caption || '');
+                        if (isDeleteBgCommandText(msgTextOrCaption) && rankScore >= latestBgRankScore) {
+                            latestBgAction = 'delete';
+                            latestBgFileId = '';
+                            latestBgUpdateId = updId;
+                            latestBgRankScore = rankScore;
+                        }
+
+                        const bgImg = extractBgImageFromMessage(msg);
+                        if (bgImg && bgImg.file_id && rankScore >= latestBgRankScore) {
+                            latestBgAction = 'set';
+                            latestBgFileId = bgImg.file_id;
+                            latestBgUpdateId = updId;
+                            latestBgRankScore = rankScore;
+                        }
+                    }
+
+                    if (latestBgAction === 'delete' && latestBgUpdateId > cachedBgUpdateId) {
+                        cachedBgUpdateId = latestBgUpdateId;
+                        removeCustomBackground(false);
+                    } else if (latestBgAction === 'set' && latestBgFileId) {
+                        const isNewerBg = latestBgFileId !== cachedBgFileId || latestBgUpdateId !== cachedBgUpdateId || !cachedServerBgUrl || !customBgImageEl;
+                        if (isNewerBg) {
+                            const resolvedBgUrl = await resolveTelegramFileUrl(creds.token, latestBgFileId);
+                            if (resolvedBgUrl) {
+                                cachedServerBgUrl = resolvedBgUrl;
+                                cachedBgFileId = latestBgFileId;
+                                cachedBgUpdateId = latestBgUpdateId;
+                                applyCustomBackgroundUrl(cachedServerBgUrl, {
+                                    fileId: cachedBgFileId,
+                                    updateId: cachedBgUpdateId
+                                });
+                            }
+                        }
+                    }
+
+                    if (latestAudioFileId) {
+                        const isNewerAudio =
+                            latestAudioFileId !== cachedAudioFileId ||
+                            latestAudioUpdateId !== cachedAudioUpdateId ||
+                            !cachedServerAudioUrl;
+
+                        if (isNewerAudio) {
+                            const resolvedAudioUrl = await resolveTelegramFileUrl(creds.token, latestAudioFileId);
+                            if (resolvedAudioUrl) {
+                                cachedServerAudioUrl = resolvedAudioUrl;
+                                cachedAudioFileId = latestAudioFileId;
+                                cachedAudioUpdateId = latestAudioUpdateId;
+                                cacheRemoteMediaAsDataUrl(resolvedAudioUrl, 'audio');
+                                try {
+                                    persistentStorage.setItem(BOT_SERVER_CONFIG.AUDIO_PERSIST_KEY, JSON.stringify({
+                                        url: cachedServerAudioUrl,
+                                        fileId: cachedAudioFileId,
+                                        uniqueId: latestAudioUniqueId,
+                                        updateId: latestAudioUpdateId
+                                    }));
+                                } catch (_) {}
+
+                                if (isAudioPlaying && isSynthMusicActive) {
+                                    try {
+                                        botAudioPlayer.src = cachedServerAudioUrl;
+                                        botAudioPlayer.play().catch(function () {});
+                                    } catch (_) {}
+                                }
+                            }
+                        }
+                    }
+
+                    if (latestVideoFileId) {
+                        const resolvedUrl = await resolveTelegramFileUrl(creds.token, latestVideoFileId);
+                        if (resolvedUrl) {
+                            cachedServerVideoUrl = resolvedUrl;
+                            cachedVideoFileId = latestVideoFileId;
+                            cachedVideoUpdateId = latestVideoUpdateId;
+                            cacheRemoteMediaAsDataUrl(resolvedUrl, 'video');
+                            try {
+                                persistentStorage.setItem(BOT_SERVER_CONFIG.VIDEO_PERSIST_KEY, JSON.stringify({
+                                    url: cachedServerVideoUrl,
+                                    fileId: cachedVideoFileId,
+                                    updateId: cachedVideoUpdateId
+                                }));
+                            } catch (_) {}
+                        }
+                    }
+                    return cachedServerVideoUrl;
+                } catch (_) {
+                    return cachedServerVideoUrl;
+                } finally {
+                    isSyncingMedia = false;
+                }
+            }
+
+            async function toggleMusicPlayback() {
+                triggerHaptic('light');
+                if (isAudioPlaying) {
+                    botAudioPlayer.pause();
+                    try { botAudioPlayer.currentTime = 0; } catch (_) {}
+                    stopBuiltInHolidayMusic();
+                    isAudioPlaying = false;
+                    if (musicBotBtn) musicBotBtn.classList.remove('is-playing');
+                    if (musicBotLabel) musicBotLabel.textContent = 'Музыка';
+                    return;
+                }
+
+                isAudioPlaying = true;
+                if (musicBotBtn) musicBotBtn.classList.add('is-playing');
+                if (musicBotLabel) musicBotLabel.textContent = 'Играет';
+
+                const storedAudio = getOfflineCachedMediaUrl('audio') || cachedServerAudioUrl;
+                if (storedAudio && isAudioPlaying) {
+                    try {
+                        botAudioPlayer.src = storedAudio;
+                        await botAudioPlayer.play();
+                        stopBuiltInHolidayMusic();
+                        fetchLatestVideoFromBotServer(true);
+                        return;
+                    } catch (_) {}
+                }
+
+                const latestFromServer = await fetchLatestVideoFromBotServer(true);
+                const preferredUrl = isOfflineMode()
+                    ? (getOfflineCachedMediaUrl('audio') || cachedServerAudioUrl)
+                    : (cachedServerAudioUrl || latestFromServer);
+                if (preferredUrl && isAudioPlaying) {
+                    try {
+                        botAudioPlayer.src = preferredUrl;
+                        await botAudioPlayer.play();
+                        stopBuiltInHolidayMusic();
+                        return;
+                    } catch (_) {}
+                }
+                if (isAudioPlaying) startBuiltInHolidayMusic();
+            }
+
+            // Поделиться праздничной открыткой через Web Share API, Telegram или буфер обмена
+            async function shareHolidayCard() {
+                triggerHaptic('light');
+                const holidayName = (activeHolidayObj && activeHolidayObj.name) ? activeHolidayObj.name : 'Новый год';
+                const shareTitle = 'Праздничная открытка — ' + holidayName;
+                const shareText = 'Праздничная открытка «' + holidayName + '» под северным сиянием ✨';
+                const shareUrl = 'https://chillzonee.vercel.app/';
+
+                if (navigator.share && typeof navigator.share === 'function') {
+                    try {
+                        await navigator.share({
+                            title: shareTitle,
+                            text: shareText,
+                            url: shareUrl
+                        });
+                        showToast('Ссылка отправлена');
+                        return;
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') {
+                            return;
+                        }
+                    }
+                }
+
+                try {
+                    if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openLink === 'function') {
+                        const tgShareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(shareUrl) + '&text=' + encodeURIComponent(shareText);
+                        window.Telegram.WebApp.openLink(tgShareUrl);
+                        showToast('Открыто окно отправки в Telegram');
+                        return;
+                    }
+                } catch (_) {}
+
+                let copied = false;
+                try {
+                    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                        await navigator.clipboard.writeText(shareUrl);
+                        copied = true;
+                    }
+                } catch (_) {}
+
+                if (!copied) {
+                    try {
+                        const helper = document.createElement('textarea');
+                        helper.value = shareUrl;
+                        helper.setAttribute('readonly', '');
+                        helper.style.position = 'fixed';
+                        helper.style.left = '-9999px';
+                        document.body.appendChild(helper);
+                        helper.select();
+                        copied = document.execCommand('copy');
+                        document.body.removeChild(helper);
+                    } catch (_) {}
+                }
+
+                showToast(copied ? 'Ссылка скопирована в буфер обмена' : 'Скопируйте ссылку из адресной строки');
+            }
+
+            if (shareHolidayBtn) {
+                shareHolidayBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+                shareHolidayBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    shareHolidayCard();
+                });
+            }
+
+            if (shareHolidayBtnWaiting) {
+                shareHolidayBtnWaiting.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+                shareHolidayBtnWaiting.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    shareHolidayCard();
+                });
+            }
+
+            if (musicBotBtn) {
+                musicBotBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+                musicBotBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    toggleMusicPlayback();
+                });
+            }
+
+            let isCheckingVideo = false;
+            async function openVideoPlayerModal(triggerBtnEl) {
+                if (!holidayVideoOverlay || !holidayVideoPlayer || isCheckingVideo) return;
+                isCheckingVideo = true;
+                const prevHtml = triggerBtnEl ? triggerBtnEl.innerHTML : '';
+                if (triggerBtnEl) triggerBtnEl.innerHTML = '<span>Проверка видео...</span>';
+                const videoUrl = await fetchLatestVideoFromBotServer(true);
+                isCheckingVideo = false;
+                if (triggerBtnEl) triggerBtnEl.innerHTML = prevHtml;
+
+                if (!videoUrl) {
+                    showToast('Видео пока не загружено в бот');
+                    return;
+                }
+                resetLikeButtonState();
+                if (holidayVideoStatusNote) {
+                    holidayVideoStatusNote.textContent = '';
+                    holidayVideoStatusNote.classList.add('hidden');
+                }
+                holidayVideoPlayer.src = videoUrl;
+                holidayVideoOverlay.classList.add('is-open');
+                holidayVideoPlayer.play().catch(function () {});
+            }
+
+            if (watchHolidayBtn) {
+                watchHolidayBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+                watchHolidayBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    openVideoPlayerModal(watchHolidayBtn);
+                });
+            }
+
+            if (closeVideoBtn && holidayVideoOverlay && holidayVideoPlayer) {
+                closeVideoBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    holidayVideoPlayer.pause();
+                    holidayVideoPlayer.removeAttribute('src');
+                    holidayVideoOverlay.classList.remove('is-open');
+                });
+            }
+
+            if (likeVideoBtn) {
+                likeVideoBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (likeVideoBtn.classList.contains('is-liked')) return;
+                    triggerHaptic('success');
+                    likeVideoBtn.classList.add('is-liked');
+                    if (likeVideoIcon) likeVideoIcon.setAttribute('fill', 'currentColor');
+                    if (likeVideoLabel) likeVideoLabel.textContent = 'Нравится ❤️';
+                    spawnHolidayBurst(window.innerWidth * 0.5, window.innerHeight * 0.78);
+                });
+            }
+
+            window.addEventListener('online', function () {
+                showToast('Сеть восстановлена, синхронизируем...');
+                fetchLatestVideoFromBotServer(true);
+                syncWorldClock().then(function () { updateRealTimeState(false); });
+            });
+
+            window.addEventListener('offline', function () {
+                showToast('Офлайн-режим: приложение работает без интернета');
+            });
+
+            window.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'visible') {
+                    resizeCanvas();
+                    updateRealTimeState(false);
+                    if (!isOfflineMode()) {
+                        fetchLatestVideoFromBotServer(true);
+                    }
+                }
+            });
+
+            window.addEventListener('keydown', function (e) {
+                if (e.key !== 'Escape') return;
+                if (holidayVideoOverlay && holidayVideoOverlay.classList.contains('is-open')) {
+                    holidayVideoPlayer.pause();
+                    holidayVideoPlayer.removeAttribute('src');
+                    holidayVideoOverlay.classList.remove('is-open');
+                }
+            });
+
+            function startExperience() {
+                if (isPlaying) return;
+                isPlaying = true;
+                registerOfflineServiceWorker();
+                startTime = performance.now();
+                resizeCanvas();
+                updateRealTimeState(false);
+                if (!isOfflineMode()) {
+                    syncWorldClock().then(function () {
+                        updateRealTimeState(false);
+                    });
+                }
+                if (greetingCard && !greetingShown) {
+                    greetingShown = true;
+                    greetingCard.classList.add('is-visible');
+                }
+                fetchLatestVideoFromBotServer(true);
+                if (!videoMonitorTimer) {
+                    videoMonitorTimer = setInterval(function () {
+                        if (isOfflineMode()) return;
+                        fetchLatestVideoFromBotServer(true);
+                    }, 5000);
+                }
+                if (!clockTimer) {
+                    const msToNextSecond = 1000 - (getAccurateWorldNow().getTime() % 1000);
+                    setTimeout(function () {
+                        updateRealTimeState(false);
+                        clockTimer = setInterval(function () { updateRealTimeState(false); }, 1000);
+                    }, msToNextSecond);
+                }
+                setInterval(function () {
+                    if (!isOfflineMode()) syncWorldClock();
+                }, 60000);
+                requestAnimationFrame(animateLoop);
+            }
+
+            function launchWithSplash() {
+                resizeCanvas();
+                updateRealTimeState(false);
+                fetchLatestVideoFromBotServer(true);
+                if (!isOfflineMode()) {
+                    syncWorldClock().then(function () { updateRealTimeState(false); });
+                }
+
+                setTimeout(function () {
+                    dismissSplashScreen(function () {
+                        startExperience();
+                        if (isOfflineMode()) {
+                            showToast('Офлайн-режим активен');
+                        }
+                    });
+                }, 2200);
+            }
+
+            if (document.readyState === 'loading') {
+                window.addEventListener('DOMContentLoaded', launchWithSplash);
+            } else {
+                launchWithSplash();
+            }
+        })();
+    </script>
+</body>
+</html>
